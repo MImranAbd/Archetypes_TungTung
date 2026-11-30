@@ -1009,6 +1009,7 @@ int main()
                             pendingBattle = true;
                             pendingAmbush = true;
                             pendingBattleTimer = UI::slashDuration;
+                            Audio::Play(Audio::Effect::Ambushed);
                             break;
                         }
                     }
@@ -1047,6 +1048,9 @@ int main()
                         (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_J)))
                     {
                         const AttackPlan plan = MakeAttackPlan(ball, enemies, map);
+                        Audio::Play(plan.willHit
+                            ? Audio::Effect::SlashHit
+                            : Audio::Effect::Slash);
 
                         ball.Dash(plan.dashCells, map);
                         map.Reveal(ball.GetGridX(), ball.GetGridY(), 7);

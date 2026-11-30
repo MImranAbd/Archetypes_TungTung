@@ -22,6 +22,11 @@ namespace Audio
         LightAttack,
         WindSingleAttack,
         WindAreaAttack,
+        LightElectric,
+        MediumElectric,
+        Slash,
+        SlashHit,
+        Ambushed,
         Miss,
         SelectInBattle,
         Select,
@@ -69,6 +74,11 @@ namespace Audio
             case Effect::LightAttack: return "res/ost/Light Attack.mp3";
             case Effect::WindSingleAttack: return "res/ost/Wind Single Attack.mp3";
             case Effect::WindAreaAttack: return "res/ost/Wind AOE.mp3";
+            case Effect::LightElectric: return "res/ost/Light Electric.mp3";
+            case Effect::MediumElectric: return "res/ost/Medium Electric.mp3";
+            case Effect::Slash: return "res/ost/Slash.mp3";
+            case Effect::SlashHit: return "res/ost/Slash Hit.mp3";
+            case Effect::Ambushed: return "res/ost/Ambushed.mp3";
             case Effect::Miss: return "res/ost/MISS.mp3";
             case Effect::SelectInBattle: return "res/ost/Select In Battle.mp3";
             case Effect::Select: return "res/ost/Select.mp3";
@@ -136,6 +146,9 @@ namespace Audio
                 break;
             case Element::Wind:
                 Play(allTargets ? Effect::WindAreaAttack : Effect::WindSingleAttack);
+                break;
+            case Element::Electric:
+                Play(power >= 2 ? Effect::MediumElectric : Effect::LightElectric);
                 break;
             case Element::Light:
                 Play(Effect::LightAttack);
