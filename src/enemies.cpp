@@ -11,7 +11,7 @@ namespace
         {
             "Slime",
             "res/draw/Character/Enemies list/Slime.png",
-            Element::Fire, 0, 0,
+            Element::Fire, 14, 4,
             {
                 { "Acid Spit", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 1, 0.90f, 2 },
@@ -22,7 +22,7 @@ namespace
         {
             "Bat",
             "res/draw/Character/Enemies list/Bat.png",
-            Element::Ice, -1, 1,
+            Element::Ice, 12, 5,
             {
                 { "Sonic Screech", EnemyActionKind::DebuffParty, Element::Physical,
                     EnemyStat::Accuracy, 0, 1.0f, 2 },
@@ -33,7 +33,7 @@ namespace
         {
             "Skeleton",
             "res/draw/Character/Enemies list/Skeleton.png",
-            Element::Light, 1, 0,
+            Element::Light, 22, 5,
             {
                 { "Bone Toss", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 1, 0.90f, 2 },
@@ -44,7 +44,7 @@ namespace
         {
             "Skeleton Archer",
             "res/draw/Character/Enemies list/Skeleton Archer.png",
-            Element::Light, 0, 1,
+            Element::Light, 18, 6,
             {
                 { "Aimed Shot", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.95f, 3 },
@@ -55,7 +55,7 @@ namespace
         {
             "Archer",
             "res/draw/Character/Enemies list/Archer.png",
-            Element::Ice, 0, 1,
+            Element::Ice, 20, 6,
             {
                 { "Piercing Arrow", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.90f, 3 },
@@ -66,7 +66,7 @@ namespace
         {
             "Greatsword Skeleton",
             "res/draw/Character/Enemies list/Greatsword Skeleton.png",
-            Element::Light, 3, 1,
+            Element::Light, 48, 8,
             {
                 { "Cleaving Arc", EnemyActionKind::DamageAll, Element::Physical,
                     EnemyStat::None, 1, 0.80f, 3 },
@@ -77,7 +77,7 @@ namespace
         {
             "Armored Skeleton",
             "res/draw/Character/Enemies list/Armored Skeleton.png",
-            Element::Light, 2, 0,
+            Element::Light, 38, 7,
             {
                 { "Iron Guard", EnemyActionKind::BuffSelf, Element::Physical,
                     EnemyStat::Defense, 0, 1.0f, 2 },
@@ -88,7 +88,7 @@ namespace
         {
             "Soldier",
             "res/draw/Character/Enemies list/Soldier.png",
-            Element::Fire, 1, 0,
+            Element::Fire, 24, 6,
             {
                 { "Shield Bash", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 1, 0.90f, 2 },
@@ -99,7 +99,7 @@ namespace
         {
             "Swordsman",
             "res/draw/Character/Enemies list/Swordsman.png",
-            Element::Ice, 1, 1,
+            Element::Ice, 34, 7,
             {
                 { "Cross Slash", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.85f, 3 },
@@ -110,7 +110,7 @@ namespace
         {
             "Lancer",
             "res/draw/Character/Enemies list/Lancer.png",
-            Element::Fire, 0, 1,
+            Element::Fire, 32, 7,
             {
                 { "Piercing Thrust", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.90f, 3 },
@@ -121,7 +121,7 @@ namespace
         {
             "Knight",
             "res/draw/Character/Enemies list/Knight.png",
-            Element::Ice, 3, 0,
+            Element::Ice, 60, 8,
             {
                 { "Shield Wall", EnemyActionKind::BuffAllies, Element::Physical,
                     EnemyStat::Defense, 0, 1.0f, 3 },
@@ -132,7 +132,7 @@ namespace
         {
             "Knight Templar",
             "res/draw/Character/Enemies list/Knight Templar.png",
-            Element::Dark, 4, 1,
+            Element::Dark, 220, 17,
             {
                 { "Holy Strike", EnemyActionKind::Damage, Element::Light,
                     EnemyStat::None, 2, 0.85f, 3 },
@@ -143,7 +143,7 @@ namespace
         {
             "Orc",
             "res/draw/Character/Enemies list/Orc.png",
-            Element::Fire, 2, 1,
+            Element::Fire, 46, 8,
             {
                 { "Savage Blow", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.85f, 3 },
@@ -154,7 +154,7 @@ namespace
         {
             "Elite Orc",
             "res/draw/Character/Enemies list/Elite Orc.png",
-            Element::Ice, 4, 2,
+            Element::Ice, 140, 13,
             {
                 { "Rampage", EnemyActionKind::DamageAll, Element::Physical,
                     EnemyStat::None, 1, 0.80f, 3 },
@@ -165,7 +165,7 @@ namespace
         {
             "Armored Orc",
             "res/draw/Character/Enemies list/Armored Orc.png",
-            Element::Fire, 3, 1,
+            Element::Fire, 54, 9,
             {
                 { "Shield Slam", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.85f, 3 },
@@ -176,7 +176,7 @@ namespace
         {
             "Armored Axeman",
             "res/draw/Character/Enemies list/Armored Axeman.png",
-            Element::Ice, 3, 2,
+            Element::Ice, 62, 9,
             {
                 { "Axe Cleave", EnemyActionKind::DamageAll, Element::Physical,
                     EnemyStat::None, 1, 0.80f, 3 },
@@ -187,7 +187,7 @@ namespace
         {
             "Orc Rider",
             "res/draw/Character/Enemies list/Orc rider.png",
-            Element::Ice, 2, 2,
+            Element::Ice, 52, 9,
             {
                 { "Charge", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.80f, 3 },
@@ -198,7 +198,7 @@ namespace
         {
             "Werewolf",
             "res/draw/Character/Enemies list/Werewolf.png",
-            Element::Fire, 1, 2,
+            Element::Fire, 46, 9,
             {
                 { "Rend", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.90f, 3 },
@@ -209,7 +209,7 @@ namespace
         {
             "Werebear",
             "res/draw/Character/Enemies list/Werebear.png",
-            Element::Fire, 4, 1,
+            Element::Fire, 72, 10,
             {
                 { "Maul", EnemyActionKind::Damage, Element::Physical,
                     EnemyStat::None, 2, 0.80f, 3 },
@@ -220,7 +220,7 @@ namespace
         {
             "Wizard",
             "res/draw/Character/Enemies list/Wizard.png",
-            Element::Physical, 0, 2,
+            Element::Physical, 18, 7,
             {
                 { "Agi", EnemyActionKind::Damage, Element::Fire,
                     EnemyStat::None, 2, 0.90f, 3 },
@@ -231,7 +231,7 @@ namespace
         {
             "Priest",
             "res/draw/Character/Enemies list/Priest.png",
-            Element::Dark, 0, 1,
+            Element::Dark, 30, 5,
             {
                 { "Dia", EnemyActionKind::HealAlly, Element::Light,
                     EnemyStat::None, 6, 1.0f, 2 },
@@ -242,7 +242,7 @@ namespace
         {
             "Necromancer",
             "res/draw/Character/Enemies list/Necromancer.png",
-            Element::Light, 1, 2,
+            Element::Light, 480, 30,
             {
                 { "Drain", EnemyActionKind::Drain, Element::Dark,
                     EnemyStat::None, 2, 0.90f, 3 },
@@ -253,7 +253,7 @@ namespace
         {
             "Demon",
             "res/draw/Character/Enemies list/Demon_A.png",
-            Element::Light, 3, 2,
+            Element::Light, 300, 21,
             {
                 { "Dark Flame", EnemyActionKind::Damage, Element::Dark,
                     EnemyStat::None, 2, 0.85f, 3 },
@@ -264,7 +264,7 @@ namespace
         {
             "Blood Monster",
             "res/draw/Character/Enemies list/Blood Monster_A.png",
-            Element::Light, 2, 2,
+            Element::Light, 380, 25,
             {
                 { "Blood Drain", EnemyActionKind::Drain, Element::Dark,
                     EnemyStat::None, 2, 0.90f, 3 },
@@ -292,7 +292,7 @@ const char* EnemyKindName(EnemyKind kind)
 
 EnemyKind BossKindForFloor(int floorNumber)
 {
-    switch (floorNumber / 10)
+    switch (floorNumber / 5)
     {
         case 1: return EnemyKind::EliteOrc;
         case 2: return EnemyKind::KnightTemplar;
@@ -307,12 +307,48 @@ EnemyKind RandomEnemyKindForFloor(int floorNumber, bool elite)
     if (elite)
         return BossKindForFloor(floorNumber);
 
-    int maxKind = 4 + (floorNumber / 3) * 4;
+    static const EnemyKind earlyKinds[] = {
+        EnemyKind::Slime,
+        EnemyKind::Bat,
+        EnemyKind::Skeleton,
+        EnemyKind::SkeletonArcher,
+        EnemyKind::Soldier,
+        EnemyKind::Wizard
+    };
+    static const EnemyKind midKinds[] = {
+        EnemyKind::Archer,
+        EnemyKind::GreatswordSkeleton,
+        EnemyKind::ArmoredSkeleton,
+        EnemyKind::Swordsman,
+        EnemyKind::Lancer,
+        EnemyKind::Orc,
+        EnemyKind::Priest
+    };
+    static const EnemyKind lateKinds[] = {
+        EnemyKind::Knight,
+        EnemyKind::ArmoredOrc,
+        EnemyKind::ArmoredAxeman,
+        EnemyKind::OrcRider,
+        EnemyKind::Werewolf,
+        EnemyKind::Werebear
+    };
 
-    if (maxKind > EnemyKindCount - 1)
-        maxKind = EnemyKindCount - 1;
+    if (floorNumber <= 4)
+        return earlyKinds[GetRandomValue(0, 5)];
 
-    return static_cast<EnemyKind>(GetRandomValue(0, maxKind));
+    if (floorNumber <= 9)
+    {
+        const int roll = GetRandomValue(0, 12);
+        return (roll < 6) ? earlyKinds[roll] : midKinds[roll - 6];
+    }
+
+    if (floorNumber <= 14)
+    {
+        const int roll = GetRandomValue(0, 12);
+        return (roll < 7) ? midKinds[roll] : lateKinds[roll - 7];
+    }
+
+    return lateKinds[GetRandomValue(0, 5)];
 }
 
 Enemy::Enemy(int startGridX, int startGridY, int maxHp, EnemyKind kind)

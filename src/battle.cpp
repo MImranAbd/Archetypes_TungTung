@@ -13,10 +13,7 @@ Battle::Battle(Party& party, Inventory& inventory, int floorNumber,
     : party(party)
     , inventory(inventory)
     , floorNumber(floorNumber)
-    , enemyBaseDamage((floorNumber % 10 == 0)
-        ? eliteEnemyDamage + (floorNumber / 10 - 1) * eliteEnemyDamageStep
-        : enemyDamageBase + (floorNumber - 1) / 2)
-    , isElite(floorNumber % 10 == 0)
+    , isElite(floorNumber % 5 == 0)
     , phase(Phase::PlayerTurn)
     , turnTimer(0.0f)
     , slashTimer(0.0f)
@@ -68,7 +65,7 @@ Battle::Battle(Party& party, Inventory& inventory, int floorNumber,
     , lastActionHasTarget(false)
     , lastActionTargetOnParty(false)
     , lastActionTargetIndex(-1)
-    , xpReward((50 + floorNumber * 6) * (floorNumber % 10 == 0 ? 2 : 1))
+    , xpReward((50 + floorNumber * 6) * (floorNumber % 5 == 0 ? 2 : 1))
     , moneyReward(40 + floorNumber * 4)
     , itemReward(1)
     , equipmentReward(false)
@@ -79,26 +76,15 @@ Battle::Battle(Party& party, Inventory& inventory, int floorNumber,
     {
         equipmentRewardId = AllEquipmentIds()[GetRandomValue(0, AllEquipmentCount() - 1)];
     }
-    const int enemyCount = isElite ? 1 : battleEnemyCount;
-    int enemyHp = isElite
-        ? eliteEnemyHp * (floorNumber / 10)
-        : battleEnemyHp + (floorNumber - 1) / 2;
-
-    if (!isElite && enemyHp > battleEnemyHpCap)
-        enemyHp = battleEnemyHpCap;
-
-    if (!isElite && enemyBaseDamage > enemyDamageCap)
-        enemyBaseDamage = enemyDamageCap;
+    const int enemyCount = isElite
+        ? 1
+        : GetRandomValue(1, battleEnemyMaxCount);
 
     for (int i = 0; i < enemyCount; i++)
     {
         const EnemyKind kind = RandomEnemyKindForFloor(floorNumber, isElite);
-        const EnemyDef& def = GetEnemyDef(kind);
 
-        int hp = enemyHp + def.hpBonus;
-        if (hp < 1) hp = 1;
-
-        enemies.emplace_back(0, 0, hp, kind);
+        enemies.emplace_back(0, 0, GetEnemyDef(kind).hp, kind);
     }
 
     weaknessKnown.assign(enemyCount, false);
@@ -424,8 +410,8 @@ void Battle::StartEnemyTurn()
         return;
     }
 
-    const bool necromancerTurn = (floorNumber >= 50 &&
-        enemies[enemyTurnIndex].GetKind() == EnemyKind::Necromancer);
+    const bool necromancerTurn =
+        enemies[enemyTurnIndex].GetKind() == EnemyKind::Necromancer;
 
     bossSummonPending = necromancerTurn && turnNumber % 3 == 0;
     bossMatarukajaPending = necromancerTurn && !bossSummonPending &&

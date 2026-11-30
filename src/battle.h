@@ -158,7 +158,6 @@ private:
     Party& party;
     Inventory& inventory;
     int floorNumber;
-    int enemyBaseDamage;
     bool isElite;
     std::vector<Enemy> enemies;
     std::vector<bool> weaknessKnown;

@@ -4,13 +4,15 @@
 #include <raylib.h>
 
 using namespace UiInternal;
-AttackPlan MakeAttackPlan(const Ball& ball, const Enemy& enemy, const GameMap& map)
+AttackPlan MakeAttackPlan(const Ball& ball,
+    const std::vector<Enemy>& enemies, const GameMap& map)
 {
     const int dash = ball.IsRunning() ? 2 : (ball.IsMoving() ? 1 : 0);
     const int maxReach = dash + 1;
 
     int effectiveReach = 0;
     int hitDistance = 0;
+    int hitIndex = -1;
 
     for (int d = 1; d <= maxReach; d++)
     {
@@ -20,28 +22,52 @@ AttackPlan MakeAttackPlan(const Ball& ball, const Enemy& enemy, const GameMap& m
         if (!map.IsInside(checkX, checkY)) break;
         if (map.IsWall(checkX, checkY)) break;
 
+        bool chestBlocks = false;
+
+        for (const GameMap::Chest& chest : map.GetChests())
+        {
+            if (!chest.opened &&
+                chest.x == checkX && chest.y == checkY)
+            {
+                chestBlocks = true;
+                break;
+            }
+        }
+
+        if (chestBlocks) break;
+
         effectiveReach = d;
 
-        if (enemy.IsActive() &&
-            enemy.GetGridX() == checkX &&
-            enemy.GetGridY() == checkY)
+        for (int i = 0; i < static_cast<int>(enemies.size()); i++)
         {
-            hitDistance = d;
-            break;
+            const Enemy& enemy = enemies[i];
+
+            if (enemy.IsActive() &&
+                enemy.GetGridX() == checkX &&
+                enemy.GetGridY() == checkY)
+            {
+                hitDistance = d;
+                hitIndex = i;
+                break;
+            }
         }
+
+        if (hitDistance > 0)
+            break;
     }
 
     AttackPlan plan;
     plan.reach = effectiveReach;
     plan.willHit = hitDistance > 0;
+    plan.targetIndex = (hitDistance > 0) ? hitIndex : -1;
 
     if (hitDistance > 0)
     {
         plan.dashCells = hitDistance - 1;
         if (plan.dashCells > dash) plan.dashCells = dash;
 
-        plan.targetX = enemy.GetGridX();
-        plan.targetY = enemy.GetGridY();
+        plan.targetX = enemies[hitIndex].GetGridX();
+        plan.targetY = enemies[hitIndex].GetGridY();
     }
     else
     {
@@ -56,20 +82,62 @@ AttackPlan MakeAttackPlan(const Ball& ball, const Enemy& enemy, const GameMap& m
     return plan;
 }
 
-void UI::DrawOverworld(const Ball& ball, const Enemy& enemy, const Party& party,
-    const GameMap& map, bool pendingBattle, int dungeonFloor,
-    bool showHud, const Camera2D& camera) const
+void UI::DrawOverworld(const Ball& ball, const std::vector<Enemy>& enemies,
+    const Party& party, const GameMap& map, bool pendingBattle,
+    int dungeonFloor, bool showHud, const Camera2D& camera) const
 {
     DrawBackdrop();
     BeginMode2D(camera);
     map.Draw();
 
-    if (dungeonFloor % 10 == 0)
+    for (const GameMap::Chest& chest : map.GetChests())
+    {
+        const Texture2D texture = chest.opened ? ChestOpen : ChestClosed;
+        const float px = chest.x * Ball::cellSize;
+        const float py = chest.y * Ball::cellSize;
+        const float size = 32.0f;
+        const float offset = (Ball::cellSize - size) / 2.0f;
+
+        if (texture.id > 0)
+        {
+            const Rectangle source = {
+                0.0f, 0.0f, (float)texture.width, (float)texture.height
+            };
+
+            DrawTexturePro(texture, source,
+                { px + offset, py + offset, size, size },
+                { 0.0f, 0.0f }, 0.0f, WHITE);
+        }
+        else
+        {
+            DrawRectangle(static_cast<int>(px) + 6, static_cast<int>(py) + 13,
+                28, 19, Theme::Burgundy);
+            DrawRectangleLines(static_cast<int>(px) + 6, static_cast<int>(py) + 13,
+                28, 19, Theme::Ink);
+
+            if (chest.opened)
+                DrawRectangle(static_cast<int>(px) + 6, static_cast<int>(py) + 5,
+                    28, 7, Theme::Gold);
+        }
+    }
+
+    bool anyActive = false;
+
+    for (const Enemy& enemy : enemies)
+    {
+        if (enemy.IsActive())
+        {
+            anyActive = true;
+            break;
+        }
+    }
+
+    if (dungeonFloor % 5 == 0)
     {
         DrawCentered("SAFE AREA", 38 * 40 + 20, 2 * 40, 18,
             Fade(Theme::Muted, 0.85f));
 
-        if (enemy.IsActive())
+        if (anyActive)
         {
             DrawCentered("SEALED", map.GetExitX() * 40 + 20,
                 map.GetExitY() * 40 - 18, 16, Theme::Red);
@@ -77,7 +145,7 @@ void UI::DrawOverworld(const Ball& ball, const Enemy& enemy, const Party& party,
     }
 
     if (!pendingBattle)
-        DrawAttackIndicator(ball, enemy, map);
+        DrawAttackIndicator(ball, enemies, map);
 
     if (SpritesLoaded)
     {
@@ -117,17 +185,23 @@ void UI::DrawOverworld(const Ball& ball, const Enemy& enemy, const Party& party,
             { bx - 25.0f, by - 25.0f, 50.0f, 50.0f },
             { 0.0f, 0.0f }, 0.0f, WHITE);
 
-        if (enemy.IsActive())
+        for (int i = 0; i < static_cast<int>(enemies.size()); i++)
         {
+            const Enemy& enemy = enemies[i];
+
+            if (!enemy.IsActive()) continue;
+
             const float ex = enemy.GetPixelX();
             const float ey = enemy.GetPixelY();
             const EnemyAnimData& anim =
                 EnemyAnims[static_cast<int>(enemy.GetKind())];
 
-            if (anim.texture.id > 0 && anim.frameWidth > 0 && anim.frameHeight > 0)
+            if (anim.texture.id > 0 && anim.frameWidth > 0 &&
+                anim.frameHeight > 0 && anim.frameCount > 0)
             {
-                const int frame = static_cast<int>(GetTime() * 6.0f) % anim.frameCount;
-                const float maxSize = (dungeonFloor % 10 == 0) ? 100.0f : 46.0f;
+                const int frame = static_cast<int>(GetTime() * 6.0f +
+                    i * 0.7f) % anim.frameCount;
+                const float maxSize = (dungeonFloor % 5 == 0) ? 100.0f : 46.0f;
                 float scale = maxSize / (float)anim.frameWidth;
 
                 if ((float)anim.frameHeight * scale > maxSize)
@@ -157,7 +231,9 @@ void UI::DrawOverworld(const Ball& ball, const Enemy& enemy, const Party& party,
     else
     {
         ball.Draw();
-        enemy.Draw();
+
+        for (const Enemy& enemy : enemies)
+            enemy.Draw();
     }
 
     DrawSlash();
@@ -184,20 +260,33 @@ void UI::DrawOverworld(const Ball& ball, const Enemy& enemy, const Party& party,
     const Rectangle partyBar = { 24.0f, 58.0f, 220.0f, 10.0f };
     DrawHpBar(partyBar, party.GetTotalHp(), party.GetTotalMaxHp(), Theme::Forest);
 
-    if (enemy.IsActive())
+    int foeCount = 0;
+    int foeHp = 0;
+    int foeMaxHp = 0;
+
+    for (const Enemy& enemy : enemies)
     {
-        UiDrawText(TextFormat("FOE  %d / %d", enemy.GetHp(), enemy.GetMaxHp()),
+        if (!enemy.IsActive()) continue;
+
+        foeCount++;
+        foeHp += enemy.GetHp();
+        foeMaxHp += enemy.GetMaxHp();
+    }
+
+    if (foeCount > 0)
+    {
+        UiDrawText(TextFormat("FOES  %d  %d / %d", foeCount, foeHp, foeMaxHp),
             width - 244, 30, 20, Theme::Ink);
 
         const Rectangle enemyBar = { static_cast<float>(width) - 244.0f, 58.0f, 220.0f, 10.0f };
-        DrawHpBar(enemyBar, enemy.GetHp(), enemy.GetMaxHp(), Theme::Burgundy);
+        DrawHpBar(enemyBar, foeHp, foeMaxHp, Theme::Burgundy);
     }
     else
     {
         UiDrawText("CLEARED", width - 244, 30, 20, Theme::Muted);
     }
 
-    UiDrawText("WASD  MOVE     SHIFT  RUN     SPACE  SLASH     P / TAB  MENU     I  ITEMS",
+    UiDrawText("WASD  MOVE     SHIFT  RUN     SPACE  SLASH     J  OPEN     P / TAB  MENU     I  ITEMS",
         24, height - 42, 18, Theme::Muted);
 
     const int reach = ball.IsRunning() ? 3 : (ball.IsMoving() ? 2 : 1);
@@ -205,9 +294,42 @@ void UI::DrawOverworld(const Ball& ball, const Enemy& enemy, const Party& party,
     UiDrawText(reachText, width - UiMeasureText(reachText, 18) - 24, height - 42, 18, Theme::Muted);
 }
 
-void UI::DrawAttackIndicator(const Ball& ball, const Enemy& enemy, const GameMap& map) const
+void UI::DrawItemNotification(const char* itemName, float timer) const
 {
-    const AttackPlan plan = MakeAttackPlan(ball, enemy, map);
+    if (timer <= 0.0f || itemName == nullptr || itemName[0] == '\0')
+        return;
+
+    const int width = GetScreenWidth();
+    const int boxWidth = 420;
+    const int boxHeight = 74;
+    int x = width / 2 + 170;
+
+    if (x + boxWidth > width - 24)
+        x = width - boxWidth - 24;
+
+    const int y = 104;
+    float alpha = (timer < 0.35f) ? timer / 0.35f : 1.0f;
+    if (alpha < 0.0f) alpha = 0.0f;
+
+    DrawRectangle(x + 5, y + 5, boxWidth, boxHeight,
+        Fade(Theme::Ink, 0.18f * alpha));
+    DrawRectangle(x, y, boxWidth, boxHeight,
+        Fade(Theme::Parchment, 0.97f * alpha));
+    DrawRectangle(x, y, 7, boxHeight, Fade(Theme::Gold, alpha));
+    DrawRectangleLinesEx(
+        { (float)x, (float)y, (float)boxWidth, (float)boxHeight },
+        2.0f, Fade(Theme::Ink, 0.55f * alpha));
+
+    UiDrawText("ITEM ACQUIRED", x + 24, y + 13, 14,
+        Fade(Theme::Muted, alpha), true);
+    UiDrawText(itemName, x + 24, y + 33, 26,
+        Fade(Theme::Ink, alpha), true);
+}
+
+void UI::DrawAttackIndicator(const Ball& ball,
+    const std::vector<Enemy>& enemies, const GameMap& map) const
+{
+    const AttackPlan plan = MakeAttackPlan(ball, enemies, map);
     constexpr int cell = Ball::cellSize;
 
     if (plan.reach <= 0) return;

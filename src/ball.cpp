@@ -22,7 +22,8 @@ Ball::Ball()
     y = gridY * cellSize + cellSize / 2.0f;
 }
 
-void Ball::Update(const GameMap& map, int blockedX, int blockedY)
+void Ball::Update(const GameMap& map,
+    const std::vector<std::pair<int, int>>& blockedCells)
 {
     int inputX = 0;
     int inputY = 0;
@@ -92,7 +93,18 @@ void Ball::Update(const GameMap& map, int blockedX, int blockedY)
                 if (map.IsWall(nextX, nextY))
                     break;
 
-                if (nextX == blockedX && nextY == blockedY)
+                bool blocked = false;
+
+                for (const std::pair<int, int>& cell : blockedCells)
+                {
+                    if (nextX == cell.first && nextY == cell.second)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+
+                if (blocked)
                     break;
 
                 gridX = nextX;

@@ -135,9 +135,9 @@ namespace
         character.role = role;
         character.element = element;
         character.weakness = weakness;
-        character.level = 20;
+        character.level = 1;
         character.xp = 0;
-        character.xpToNext = Party::XpForNextLevel(1);
+        character.xpToNext = Party::XpForNextLevel(character.level);
         character.baseMaxHp = baseHp;
         character.baseAttack = baseAttack;
         character.baseDefense = baseDefense;
@@ -145,6 +145,14 @@ namespace
         character.hp = baseHp;
         character.attack = baseAttack;
         character.defense = baseDefense;
+        character.accuracy = 0;
+        character.crit = 0;
+        character.evasion = 0;
+        character.resistPhysical = 0;
+        character.resistFire = 0;
+        character.resistIce = 0;
+        character.resistLight = 0;
+        character.resistDark = 0;
         character.weapon = EquipmentId::None;
         character.armor = EquipmentId::None;
         character.accessory = EquipmentId::None;
@@ -314,6 +322,19 @@ void Party::RecalculateStats(Character& member)
         + weapon.attack + armor.attack + accessory.attack;
     member.defense = member.baseDefense + (member.level - 1) / 2
         + weapon.defense + armor.defense + accessory.defense;
+    member.accuracy = weapon.accuracy + armor.accuracy + accessory.accuracy;
+    member.crit = weapon.crit + armor.crit + accessory.crit;
+    member.evasion = weapon.evasion + armor.evasion + accessory.evasion;
+    member.resistPhysical = weapon.resistPhysical + armor.resistPhysical
+        + accessory.resistPhysical;
+    member.resistFire = weapon.resistFire + armor.resistFire
+        + accessory.resistFire;
+    member.resistIce = weapon.resistIce + armor.resistIce
+        + accessory.resistIce;
+    member.resistLight = weapon.resistLight + armor.resistLight
+        + accessory.resistLight;
+    member.resistDark = weapon.resistDark + armor.resistDark
+        + accessory.resistDark;
 
     if (member.maxHp < 1) member.maxHp = 1;
 
@@ -342,17 +363,6 @@ void Party::GainXp(int amount)
                       << member.level << "\n";
         }
     }
-}
-
-void Party::SetRole(int memberIndex, Role role)
-{
-    if (memberIndex < 0 || memberIndex >= static_cast<int>(members.size()))
-        return;
-
-    Character& member = members[memberIndex];
-    member.role = role;
-    member.skills = SkillsForRole(role);
-    RecalculateStats(member);
 }
 
 std::vector<EquipmentId> EquipmentOptions(const Character& member,
@@ -410,64 +420,4 @@ bool Party::EquipItem(int memberIndex, EquipSlot slot, EquipmentId id,
     RecalculateStats(member);
     return true;
 }
-
-bool Party::CycleEquipment(int memberIndex, EquipSlot slot, Inventory& inventory)
-{
-    if (memberIndex < 0 || memberIndex >= static_cast<int>(members.size()))
-        return false;
-
-    Character& member = members[memberIndex];
-
-    EquipmentId current = EquipmentId::None;
-    if (slot == EquipSlot::Weapon) current = member.weapon;
-    else if (slot == EquipSlot::Armor) current = member.armor;
-    else current = member.accessory;
-
-    std::vector<EquipmentId> options;
-    options.push_back(EquipmentId::None);
-
-    const EquipmentId* allIds = AllEquipmentIds();
-    const int allCount = AllEquipmentCount();
-
-    for (int i = 0; i < allCount; i++)
-    {
-        const EquipmentId id = allIds[i];
-
-        if (GetEquipment(id).slot != slot) continue;
-        if (id == current || inventory.CountEquipment(id) > 0)
-            options.push_back(id);
-    }
-
-    int currentIndex = 0;
-    for (int i = 0; i < static_cast<int>(options.size()); i++)
-    {
-        if (options[i] == current)
-        {
-            currentIndex = i;
-            break;
-        }
-    }
-
-    const EquipmentId next = options[(currentIndex + 1) % options.size()];
-
-    if (next == current)
-        return false;
-
-    if (current != EquipmentId::None)
-        inventory.AddEquipment(current, 1);
-
-    if (next != EquipmentId::None)
-    {
-        if (!inventory.ConsumeEquipment(next))
-            return false;
-    }
-
-    if (slot == EquipSlot::Weapon) member.weapon = next;
-    else if (slot == EquipSlot::Armor) member.armor = next;
-    else member.accessory = next;
-
-    RecalculateStats(member);
-    return true;
-}
-
 

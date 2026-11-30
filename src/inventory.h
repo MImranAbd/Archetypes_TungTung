@@ -32,9 +32,7 @@ struct EquipmentStack
 
 const char* ItemName(ItemType type);
 int ItemHeal(ItemType type);
-const char* ItemCategoryName(ItemCategory category);
 ItemCategory ItemCategoryOf(ItemType type);
-bool ItemTargetsAll(ItemType type);
 bool ItemRevives(ItemType type);
 int ItemReviveHp(ItemType type);
 
@@ -49,7 +47,6 @@ public:
     void AddEquipment(EquipmentId id, int amount = 1);
     int CountEquipment(EquipmentId id) const;
     bool ConsumeEquipment(EquipmentId id);
-    const std::vector<EquipmentStack>& EquipmentStacks() const;
 
 private:
     std::vector<ItemStack> stacks;

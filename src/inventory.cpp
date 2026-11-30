@@ -34,19 +34,6 @@ int ItemReviveHp(ItemType type)
     return (type == ItemType::Revive) ? 10 : 0;
 }
 
-const char* ItemCategoryName(ItemCategory category)
-{
-    switch (category)
-    {
-        case ItemCategory::Healing: return "HEALING";
-        case ItemCategory::Weapon:  return "WEAPON";
-        case ItemCategory::Attack:  return "ATTACK";
-        case ItemCategory::Other:   return "OTHER";
-    }
-
-    return "OTHER";
-}
-
 ItemCategory ItemCategoryOf(ItemType type)
 {
     switch (type)
@@ -58,12 +45,6 @@ ItemCategory ItemCategoryOf(ItemType type)
     }
 
     return ItemCategory::Other;
-}
-
-bool ItemTargetsAll(ItemType type)
-{
-    (void)type;
-    return false;
 }
 
 std::vector<const ItemStack*> ItemStacksInCategory(const Inventory& inventory,
@@ -175,8 +156,4 @@ bool Inventory::ConsumeEquipment(EquipmentId id)
     return false;
 }
 
-const std::vector<EquipmentStack>& Inventory::EquipmentStacks() const
-{
-    return equipment;
-}
 

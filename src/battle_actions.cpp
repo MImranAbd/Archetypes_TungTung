@@ -816,6 +816,7 @@ void Battle::PlayerAttack(const Skill& skill)
         hitChance -= 0.15f * enemyBuffs[selectedTarget].evasionUp.stacks;
     if (actor.role == Role::Mage)
         hitChance += 0.05f;
+    hitChance += actor.accuracy * 0.01f;
 
     if (hitChance < 0.05f) hitChance = 0.05f;
     if (hitChance > 0.99f) hitChance = 0.99f;
@@ -846,7 +847,9 @@ void Battle::PlayerAttack(const Skill& skill)
         if (smirk) critChance += 0.40f;
         if (anxious) critChance -= 0.05f;
         if (actor.role == Role::Thief) critChance += 0.10f;
+        critChance += actor.crit * 0.01f;
         if (critChance < 0.0f) critChance = 0.0f;
+        if (critChance > 0.95f) critChance = 0.95f;
 
         const bool crit = Chance(critChance);
         const bool weak = (skill.GetElement() == target.GetWeakness());
@@ -981,6 +984,7 @@ void Battle::PlayerAttackAll(const Skill& skill)
         hitChance -= 0.15f * partyBuffs[actorIndex].enemyAccuracyDown.stacks;
     if (actor.role == Role::Mage)
         hitChance += 0.05f;
+    hitChance += actor.accuracy * 0.01f;
 
     int maxEvasion = 0;
 
@@ -1032,7 +1036,9 @@ void Battle::PlayerAttackAll(const Skill& skill)
             if (smirk) critChance += 0.40f;
             if (anxious) critChance -= 0.05f;
             if (actor.role == Role::Thief) critChance += 0.10f;
+            critChance += actor.crit * 0.01f;
             if (critChance < 0.0f) critChance = 0.0f;
+            if (critChance > 0.95f) critChance = 0.95f;
 
             const bool crit = Chance(critChance);
             const bool weak = (skill.GetElement() == target.GetWeakness());

@@ -72,12 +72,6 @@ public:
     AttackSkill();
 };
 
-class SlashSkill : public Skill
-{
-public:
-    SlashSkill();
-};
-
 class CleaveSkill : public Skill
 {
 public:
@@ -100,12 +94,6 @@ class BufuSkill : public Skill
 {
 public:
     BufuSkill();
-};
-
-class BufulaSkill : public Skill
-{
-public:
-    BufulaSkill();
 };
 
 class AgiSkill : public Skill
@@ -144,12 +132,6 @@ public:
     RakukajaSkill();
 };
 
-class SukukajaSkill : public Skill
-{
-public:
-    SukukajaSkill();
-};
-
 class TarundaSkill : public Skill
 {
 public:
@@ -172,12 +154,6 @@ class SkewerSkill : public Skill
 {
 public:
     SkewerSkill();
-};
-
-class RampageSkill : public Skill
-{
-public:
-    RampageSkill();
 };
 
 class DiaramaSkill : public Skill
@@ -252,18 +228,6 @@ public:
     MazioSkill();
 };
 
-class MaragiSkill : public Skill
-{
-public:
-    MaragiSkill();
-};
-
-class MatarukajaSkill : public Skill
-{
-public:
-    MatarukajaSkill();
-};
-
 class MarakukajaSkill : public Skill
 {
 public:
@@ -276,20 +240,4 @@ public:
     MasukukajaSkill();
 };
 
-class MatarundaSkill : public Skill
-{
-public:
-    MatarundaSkill();
-};
 
-class MarakundaSkill : public Skill
-{
-public:
-    MarakundaSkill();
-};
-
-class MasukundaSkill : public Skill
-{
-public:
-    MasukundaSkill();
-};

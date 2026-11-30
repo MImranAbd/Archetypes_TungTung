@@ -1,12 +1,16 @@
 #pragma once
 
+#include <utility>
+#include <vector>
+
 class GameMap;
 
 class Ball
 {
 public:
     Ball();
-    void Update(const GameMap& map, int blockedX = -1, int blockedY = -1);
+    void Update(const GameMap& map,
+        const std::vector<std::pair<int, int>>& blockedCells);
     void UpdateVisual();
     void Draw() const;
 

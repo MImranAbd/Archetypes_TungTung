@@ -72,7 +72,7 @@ int UI::DrawMainMenu(int selectedIndex, bool showHelp) const
         HelpSection("OVERWORLD", leftX, y);
         HelpLine("WASD                  MOVE", leftX, y);
         HelpLine("SHIFT                 RUN", leftX, y);
-        HelpLine("SPACE / J             SLASH", leftX, y);
+        HelpLine("SPACE / J             SLASH / OPEN CHEST", leftX, y);
         HelpLine("P / ESC / TAB         MENU", leftX, y);
         HelpLine("I                     ITEMS", leftX, y);
 
@@ -106,7 +106,7 @@ int UI::DrawMainMenu(int selectedIndex, bool showHelp) const
         ry += 18;
         HelpSection("TIPS", rightX, ry);
         HelpLine("Hit weaknesses to gain extra turns.", rightX, ry);
-        HelpLine("Watch for the tremendous foe every 10 floors.", rightX, ry);
+        HelpLine("Watch for the tremendous foe every 5 floors.", rightX, ry);
 
         const char* hint = "K / ESC  CLOSE";
         UiDrawText(hint, (int)panel.x + (int)panel.width - 40 -

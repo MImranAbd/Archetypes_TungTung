@@ -24,8 +24,9 @@ namespace UiInternal
     extern Texture2D PartyAttackPoses[4];
     extern Texture2D MenuPortrait;
     extern Texture2D MenuPolygon;
-    extern Texture2D MenuFace;
     extern Texture2D MenuTitles[6];
+    extern Texture2D ChestClosed;
+    extern Texture2D ChestOpen;
     extern EnemyAnimData EnemyAnims[EnemyKindCount];
     extern bool SpritesLoaded;
     extern const Color PartyTints[4];

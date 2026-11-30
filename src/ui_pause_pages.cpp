@@ -86,7 +86,7 @@ namespace PauseUi
             "Descend floor by floor and gather strength for the final",
             "confrontation.",
             "",
-            "A tremendous foe guards every 10th floor.",
+            "A tremendous foe guards every 5th floor.",
             "Defeat it to claim the deeper path.",
             "",
             "Press on. Your party follows.",
@@ -227,14 +227,14 @@ namespace PauseUi
             Theme::Muted, true);
 
         const char* controls[] = {
-            "OVERWORLD      WASD MOVE      SHIFT RUN      SPACE / J SLASH",
+            "OVERWORLD      WASD MOVE      SHIFT RUN      SPACE SLASH      J OPEN",
             "             P / ESC / TAB MENU      I ITEMS",
             "BATTLE       W/S COMMAND      ENTER / J CONFIRM",
             "             A/D TARGET      K / ESC BACK",
             "MENU         W/S SELECT      J / ENTER CONFIRM      K / ESC BACK",
             "ITEM         A/D CATEGORY      W/S ITEM      J TARGET      K BACK",
             "EQUIP        W/S MEMBER > SLOT > ITEM      J CONFIRM      K BACK",
-            "DEBUG        F9 TELEPORT TO FLOOR 50",
+            "DEBUG        F9 TELEPORT TO FLOOR 25",
         };
 
         int y = (int)panel.y + 148;

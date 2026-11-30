@@ -75,7 +75,7 @@ namespace PauseUi
     }
 
     void DrawPartyList(const Party& party, int x, int y, int width, int selected,
-        bool targeting, int targetIndex, bool targetAll)
+        bool targeting, int targetIndex)
     {
         const int rowHeight = 96;
         const int count = static_cast<int>(party.Members().size());
@@ -93,11 +93,11 @@ namespace PauseUi
                 (float)rowHeight
             };
 
-            const bool lit = targeting && (targetAll || i == targetIndex);
+            const bool lit = targeting && i == targetIndex;
 
             if (lit)
             {
-                DrawRectangleRec(row, Fade(Theme::Gold, targetAll ? 0.18f : 0.24f));
+                DrawRectangleRec(row, Fade(Theme::Gold, 0.24f));
                 DrawRectangleLinesEx(row, 3.0f, Theme::Gold);
             }
             else if (i == selected)

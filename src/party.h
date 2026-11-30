@@ -36,6 +36,14 @@ struct Character
     int maxHp;
     int attack;
     int defense;
+    int accuracy;
+    int crit;
+    int evasion;
+    int resistPhysical;
+    int resistFire;
+    int resistIce;
+    int resistLight;
+    int resistDark;
     int level;
     int xp;
     int xpToNext;
@@ -79,10 +87,8 @@ public:
 
     void GainXp(int amount);
     void RecalculateStats(Character& member);
-    bool CycleEquipment(int memberIndex, EquipSlot slot, Inventory& inventory);
     bool EquipItem(int memberIndex, EquipSlot slot, EquipmentId id,
         Inventory& inventory);
-    void SetRole(int memberIndex, Role role);
 
     static int XpForNextLevel(int level);
 

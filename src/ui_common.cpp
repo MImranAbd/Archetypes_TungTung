@@ -20,8 +20,9 @@ namespace UiInternal
     Texture2D PartyAttackPoses[4] = {};
     Texture2D MenuPortrait = {};
     Texture2D MenuPolygon = {};
-    Texture2D MenuFace = {};
     Texture2D MenuTitles[6] = {};
+    Texture2D ChestClosed = {};
+    Texture2D ChestOpen = {};
     EnemyAnimData EnemyAnims[EnemyKindCount] = {};
 
     EnemyAnimData LoadEnemyAnimation(const char* path)
@@ -104,8 +105,8 @@ namespace UiInternal
             const Rectangle frameSource = {
                 0.0f, 0.0f, (float)cropWidth, (float)cropHeight
             };
-            ImageDrawImageRec(&strip, frame, frameSource,
-                { (float)destX, (float)destY }, WHITE);
+            ImageDraw(&strip, frame, frameSource,
+            { (float)destX, (float)destY, (float)cropWidth, (float)cropHeight }, WHITE);
             UnloadImage(frame);
         };
 
@@ -277,7 +278,8 @@ UI::UI()
 
     MenuPortrait = LoadTexture("res/draw/Menu/image 4.png");
     MenuPolygon = LoadTexture("res/draw/Menu/Polygon 37.png");
-    MenuFace = LoadTexture("res/draw/Menu/TesIdle 4.png");
+    ChestClosed = LoadTexture("res/draw/Chest1.png");
+    ChestOpen = LoadTexture("res/draw/Chest2.png");
 
     const char* menuTitlePaths[6] = {
         "res/draw/Menu/ITEM-1.png",
@@ -293,7 +295,8 @@ UI::UI()
 
     if (MenuPortrait.id > 0) SetTextureFilter(MenuPortrait, TEXTURE_FILTER_POINT);
     if (MenuPolygon.id > 0) SetTextureFilter(MenuPolygon, TEXTURE_FILTER_POINT);
-    if (MenuFace.id > 0) SetTextureFilter(MenuFace, TEXTURE_FILTER_POINT);
+    if (ChestClosed.id > 0) SetTextureFilter(ChestClosed, TEXTURE_FILTER_POINT);
+    if (ChestOpen.id > 0) SetTextureFilter(ChestOpen, TEXTURE_FILTER_POINT);
 
     SpritesLoaded = ElizaStand.id > 0;
 

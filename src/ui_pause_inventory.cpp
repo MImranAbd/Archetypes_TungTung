@@ -25,13 +25,10 @@ namespace PauseUi
                 menu.itemIndex < static_cast<int>(items.size()))
                 selectedStack = items[menu.itemIndex];
 
-            const bool allTarget = selectedStack != nullptr &&
-                ItemTargetsAll(selectedStack->type);
             const bool reviving = selectedStack != nullptr &&
                 ItemRevives(selectedStack->type);
 
-            DrawPartyList(party, 40, 200, 430, -1, true,
-                menu.targetIndex, allTarget);
+            DrawPartyList(party, 40, 200, 430, -1, true, menu.targetIndex);
 
             const Rectangle panel = { 520.0f, 190.0f, 1360.0f, 700.0f };
             DrawPaperPanel(panel);
@@ -57,25 +54,17 @@ namespace PauseUi
                         (int)panel.x + 40, (int)panel.y + 132, 19, Theme::Muted);
                 }
 
-                if (allTarget)
-                {
-                    UiDrawText("ALL ALLIES", (int)panel.x + 40, (int)panel.y + 210,
-                        48, Theme::Gold, true);
-                }
-                else
-                {
-                    const int target = menu.targetIndex;
-                    const Character& member = party.Members()[target];
+                const int target = menu.targetIndex;
+                const Character& member = party.Members()[target];
 
-                    UiDrawText(member.name, (int)panel.x + 40, (int)panel.y + 200, 48,
-                        Theme::Gold, true);
-                    UiDrawText(TextFormat("HP  %d / %d", member.hp, member.maxHp),
-                        (int)panel.x + 40, (int)panel.y + 270, 24, Theme::Ink);
+                UiDrawText(member.name, (int)panel.x + 40, (int)panel.y + 200, 48,
+                    Theme::Gold, true);
+                UiDrawText(TextFormat("HP  %d / %d", member.hp, member.maxHp),
+                    (int)panel.x + 40, (int)panel.y + 270, 24, Theme::Ink);
 
-                    DrawBar(panel.x + 40.0f, panel.y + 310.0f, 400.0f, 12.0f,
-                        (member.maxHp > 0) ? (float)member.hp / member.maxHp : 0.0f,
-                        Theme::Green);
-                }
+                DrawBar(panel.x + 40.0f, panel.y + 310.0f, 400.0f, 12.0f,
+                    (member.maxHp > 0) ? (float)member.hp / member.maxHp : 0.0f,
+                    Theme::Green);
             }
 
             UiDrawText(menu.message.c_str(), (int)panel.x + 40, (int)panel.y + 640,
@@ -285,10 +274,27 @@ namespace PauseUi
             UiDrawText(EquipSlotName(slot), (int)panel.x + 30, (int)panel.y + 130, 20,
                 Theme::Muted, true);
 
-            int y = (int)panel.y + 168;
+            const int visibleRows = 8;
+            int firstVisible = 0;
 
-            for (int i = 0; i < static_cast<int>(options.size()); i++)
+            if (menu.equipChoice >= visibleRows)
+                firstVisible = menu.equipChoice - visibleRows + 1;
+
+            if (firstVisible > static_cast<int>(options.size()) - visibleRows)
+                firstVisible = static_cast<int>(options.size()) - visibleRows;
+
+            if (firstVisible < 0)
+                firstVisible = 0;
+
+            const int optionEnd = static_cast<int>(options.size());
+            int visibleEnd = firstVisible + visibleRows;
+
+            if (visibleEnd > optionEnd)
+                visibleEnd = optionEnd;
+
+            for (int i = firstVisible; i < visibleEnd; i++)
             {
+                const int y = (int)panel.y + 168 + (i - firstVisible) * 56;
                 const EquipmentId id = options[i];
                 const EquipmentDef& def = GetEquipment(id);
                 const Rectangle row = {
@@ -309,18 +315,12 @@ namespace PauseUi
                 }
                 else
                 {
-                    std::string bonus;
-                    if (def.hp != 0) bonus += "HP+" + std::to_string(def.hp) + "  ";
-                    if (def.attack != 0) bonus += "ATK+" + std::to_string(def.attack) + "  ";
-                    if (def.defense != 0) bonus += "DEF+" + std::to_string(def.defense);
-
+                    const std::string bonus = EquipmentBonusText(def);
                     UiDrawText(bonus.c_str(), (int)row.x + 440, y + 8, 16, Theme::Muted);
                 }
 
                 if (id == current)
                     UiDrawText("EQUIPPED", (int)row.x + 900, y + 8, 15, Theme::Gold, true);
-
-                y += 56;
             }
         }
 

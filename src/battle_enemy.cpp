@@ -118,6 +118,20 @@ namespace
             default: return nullptr;
         }
     }
+
+    int ElementResist(const Character& target, Element element)
+    {
+        switch (element)
+        {
+            case Element::Physical: return target.resistPhysical;
+            case Element::Fire:     return target.resistFire;
+            case Element::Ice:      return target.resistIce;
+            case Element::Light:    return target.resistLight;
+            case Element::Dark:     return target.resistDark;
+        }
+
+        return 0;
+    }
 }
 
 void Battle::ResolveEnemyAttack()
@@ -193,6 +207,7 @@ void Battle::ResolveEnemyAttack()
             hitChance -= 0.15f * partyBuffs[primary].evasionUp.stacks;
         if (enemyBuffs[enemyTurnIndex].enemyAccuracyDown.stacks > 0)
             hitChance -= 0.15f * enemyBuffs[enemyTurnIndex].enemyAccuracyDown.stacks;
+        hitChance -= party.Members()[primary].evasion * 0.01f;
 
         if (hitChance < 0.05f) hitChance = 0.05f;
         if (hitChance > 0.99f) hitChance = 0.99f;
@@ -224,7 +239,7 @@ void Battle::ResolveEnemyAttack()
                 const bool crit = Chance(critChance);
                 const bool weak = (Element::Physical == target.weakness);
 
-                int baseDamage = enemyBaseDamage + def.attackBonus;
+                int baseDamage = def.attack;
                 baseDamage = baseDamage / 2 + 2;
 
                 int damage = baseDamage;
@@ -255,6 +270,9 @@ void Battle::ResolveEnemyAttack()
 
                 if (weak) damage += 1;
                 if (crit) damage += 1;
+
+                const int resist = ElementResist(target, Element::Physical);
+                if (resist > 0) damage -= damage * resist / 100;
                 if (damage < 1) damage = 1;
 
                 target.hp -= damage;
@@ -313,8 +331,7 @@ void Battle::ResolveEnemyAttack()
 
         bossCharged = false;
 
-        const int skeletonHp = battleEnemyHp + floorNumber / 4 +
-            GetEnemyDef(EnemyKind::Skeleton).hpBonus;
+        const int skeletonHp = GetEnemyDef(EnemyKind::Skeleton).hp;
 
         int added = 0;
 
@@ -883,6 +900,7 @@ void Battle::ResolveEnemyAttack()
             hitChance -= 0.15f * partyBuffs[primaryTarget].evasionUp.stacks;
         if (enemyBuffs[enemyTurnIndex].enemyAccuracyDown.stacks > 0)
             hitChance -= 0.15f * enemyBuffs[enemyTurnIndex].enemyAccuracyDown.stacks;
+        hitChance -= primary.evasion * 0.01f;
 
         if (hitChance < 0.05f) hitChance = 0.05f;
         if (hitChance > 0.99f) hitChance = 0.99f;
@@ -926,7 +944,7 @@ void Battle::ResolveEnemyAttack()
                 const bool crit = Chance(critChance);
                 const bool weak = (action.element == target.weakness);
 
-                int baseDamage = enemyBaseDamage + def.attackBonus;
+                int baseDamage = def.attack;
 
                 if (action.kind == EnemyActionKind::DamageAll)
                     baseDamage = (baseDamage * 2 + 2) / 3;
@@ -961,6 +979,9 @@ void Battle::ResolveEnemyAttack()
 
                 if (weak) damage += 1;
                 if (crit) damage += 1;
+
+                const int resist = ElementResist(target, action.element);
+                if (resist > 0) damage -= damage * resist / 100;
                 if (damage < 1) damage = 1;
 
                 target.hp -= damage;

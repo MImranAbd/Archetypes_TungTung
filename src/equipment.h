@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 enum class EquipSlot
 {
     Weapon,
@@ -19,6 +21,17 @@ enum class EquipmentId
     PowerRing,
     WardRing,
     VitalityCharm,
+    FlameBlade,
+    FrostSpear,
+    AssassinDagger,
+    WarMaul,
+    FlameCloak,
+    FrostMail,
+    ShadowGarb,
+    SacredVestment,
+    SwiftBoots,
+    AssassinsMark,
+    HuntersEye,
     Count
 };
 
@@ -29,9 +42,18 @@ struct EquipmentDef
     int hp;
     int attack;
     int defense;
+    int accuracy;
+    int crit;
+    int evasion;
+    int resistPhysical;
+    int resistFire;
+    int resistIce;
+    int resistLight;
+    int resistDark;
 };
 
 const EquipmentDef& GetEquipment(EquipmentId id);
 const char* EquipSlotName(EquipSlot slot);
 const EquipmentId* AllEquipmentIds();
 int AllEquipmentCount();
+std::string EquipmentBonusText(const EquipmentDef& def);

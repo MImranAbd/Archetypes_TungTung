@@ -3,6 +3,8 @@
 #include <ctime>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 #include "ball.h"
 #include "enemies.h"
 #include "battle.h"
@@ -51,11 +53,8 @@ int main()
     map.Generate(spawnX, spawnY);
     ball.SetGridPosition(spawnX, spawnY);
 
-    int enemyX = spawnX;
-    int enemyY = spawnY;
-    map.FindFreeCell(enemyX, enemyY, spawnX, spawnY, 8);
-
-    Enemy enemy(enemyX, enemyY, 6);
+    std::vector<Enemy> enemies;
+    int encounterEnemyIndex = -1;
 
     inventory.Add(ItemType::Herb, 1);
     inventory.Add(ItemType::Revive, 1);
@@ -94,6 +93,9 @@ int main()
     bool pendingBattle = false;
     bool pendingAmbush = false;
     float pendingBattleTimer = 0.0f;
+
+    std::string itemNotice;
+    float itemNoticeTimer = 0.0f;
 
     bool pauseOpen = false;
     PauseMenuState pauseMenu;
@@ -141,47 +143,123 @@ int main()
             overworldCamera.target.y = worldHeight - halfHeight;
     };
 
+    auto hasActiveEnemies = [&]()
+    {
+        for (const Enemy& enemy : enemies)
+        {
+            if (enemy.IsActive())
+                return true;
+        }
+
+        return false;
+    };
+
     auto loadDungeon = [&]()
     {
         int newSpawnX = 0;
         int newSpawnY = 0;
-        const bool bossFloor = (dungeonFloor % 10 == 0);
+        const bool bossFloor = (dungeonFloor % 5 == 0);
         map.Generate(newSpawnX, newSpawnY, bossFloor);
         ball.SetGridPosition(newSpawnX, newSpawnY);
         snapCamera = true;
 
+        enemies.clear();
+        encounterEnemyIndex = -1;
+        itemNotice.clear();
+        itemNoticeTimer = 0.0f;
+
         if (bossFloor)
         {
             const EnemyKind bossKind = BossKindForFloor(dungeonFloor);
-            const int bossHp = 100 * (dungeonFloor / 10) +
-                GetEnemyDef(bossKind).hpBonus;
 
-            enemy.Reset(24, 13, bossHp);
-            enemy.SetKind(bossKind);
+            enemies.emplace_back(24, 13, GetEnemyDef(bossKind).hp, bossKind);
         }
         else
         {
-            int newEnemyX = newSpawnX;
-            int newEnemyY = newSpawnY;
+            const int enemyCount = GetRandomValue(2, 3);
 
-            if (map.FindFreeCell(newEnemyX, newEnemyY, newSpawnX, newSpawnY, 8))
+            for (int i = 0; i < enemyCount; i++)
             {
-                enemy.Reset(newEnemyX, newEnemyY, 6);
-                enemy.SetKind(RandomEnemyKindForFloor(dungeonFloor, false));
-            }
-            else
-            {
-                enemy.SetActive(false);
+                int newEnemyX = newSpawnX;
+                int newEnemyY = newSpawnY;
+                bool placed = false;
+
+                for (int attempt = 0; attempt < 40; attempt++)
+                {
+                    if (!map.FindFreeCell(newEnemyX, newEnemyY,
+                        newSpawnX, newSpawnY, 8))
+                        break;
+
+                    bool occupied = false;
+
+                    for (const Enemy& other : enemies)
+                    {
+                        if (other.GetGridX() == newEnemyX &&
+                            other.GetGridY() == newEnemyY)
+                        {
+                            occupied = true;
+                            break;
+                        }
+                    }
+
+                    if (!occupied)
+                    {
+                        placed = true;
+                        break;
+                    }
+                }
+
+                if (!placed)
+                {
+                    for (int cellY = 0; cellY < GameMap::Rows && !placed; cellY++)
+                    {
+                        for (int cellX = 0; cellX < GameMap::Cols && !placed; cellX++)
+                        {
+                            if (map.IsWall(cellX, cellY)) continue;
+                            if (cellX == newSpawnX && cellY == newSpawnY) continue;
+                            if (cellX == map.GetExitX() &&
+                                cellY == map.GetExitY())
+                                continue;
+
+                            bool occupied = false;
+
+                            for (const Enemy& other : enemies)
+                            {
+                                if (other.GetGridX() == cellX &&
+                                    other.GetGridY() == cellY)
+                                {
+                                    occupied = true;
+                                    break;
+                                }
+                            }
+
+                            if (occupied) continue;
+
+                            newEnemyX = cellX;
+                            newEnemyY = cellY;
+                            placed = true;
+                        }
+                    }
+                }
+
+                if (!placed)
+                    continue;
+
+                const EnemyKind kind =
+                    RandomEnemyKindForFloor(dungeonFloor, false);
+
+                enemies.emplace_back(newEnemyX, newEnemyY,
+                    GetEnemyDef(kind).hp, kind);
             }
         }
     };
 
     auto tryDescend = [&]()
     {
-        if (dungeonFloor % 10 == 0 && enemy.IsActive())
+        if (dungeonFloor % 5 == 0 && hasActiveEnemies())
             return;
 
-        if (dungeonFloor >= 50)
+        if (dungeonFloor >= 25)
         {
             ending = true;
             return;
@@ -191,10 +269,24 @@ int main()
         loadDungeon();
     };
 
+    auto DescribeChestReward = [](const GameMap::ChestReward& reward)
+    {
+        std::string text = reward.isEquipment
+            ? GetEquipment(reward.equipment).name
+            : ItemName(reward.item);
+
+        if (reward.quantity > 1)
+            text += " x" + std::to_string(reward.quantity);
+
+        return text;
+    };
+
     auto startNewGame = [&]()
     {
         party = Party();
         inventory = Inventory();
+        itemNotice.clear();
+        itemNoticeTimer = 0.0f;
         inventory.Add(ItemType::Herb, 1);
         inventory.Add(ItemType::Revive, 1);
         inventory.AddEquipment(EquipmentId::IronSword, 1);
@@ -279,68 +371,34 @@ int main()
             return;
         }
 
-        if (ItemTargetsAll(type))
+        if (targetIndex < 0 ||
+            targetIndex >= static_cast<int>(party.Members().size()))
+            return;
+
+        Character& target = party.Members()[targetIndex];
+
+        if (target.hp <= 0)
         {
-            int healedTotal = 0;
-            int affected = 0;
-
-            for (Character& member : party.Members())
-            {
-                if (member.hp <= 0) continue;
-
-                const int missing = member.maxHp - member.hp;
-                if (missing <= 0) continue;
-
-                int healed = ItemHeal(type);
-                if (healed > missing) healed = missing;
-
-                member.hp += healed;
-                healedTotal += healed;
-                affected++;
-            }
-
-            if (affected == 0)
-            {
-                pauseMenu.message = "No one needs healing.";
-                return;
-            }
-
-            inventory.Consume(type);
-            pauseMenu.message = std::string(ItemName(type)) + " restores "
-                + std::to_string(healedTotal) + " HP to the party.";
-            pauseMenu.itemTargeting = false;
+            pauseMenu.message = "Cannot heal a fallen ally.";
+            return;
         }
-        else
+
+        if (target.hp >= target.maxHp)
         {
-            if (targetIndex < 0 ||
-                targetIndex >= static_cast<int>(party.Members().size()))
-                return;
-
-            Character& target = party.Members()[targetIndex];
-
-            if (target.hp <= 0)
-            {
-                pauseMenu.message = "Cannot heal a fallen ally.";
-                return;
-            }
-
-            if (target.hp >= target.maxHp)
-            {
-                pauseMenu.message = "HP is already full.";
-                return;
-            }
-
-            int healed = ItemHeal(type);
-            const int missing = target.maxHp - target.hp;
-            if (healed > missing) healed = missing;
-
-            target.hp += healed;
-            inventory.Consume(type);
-
-            pauseMenu.message = std::string(ItemName(type)) + " restores "
-                + std::to_string(healed) + " HP to " + target.name + ".";
-            pauseMenu.itemTargeting = false;
+            pauseMenu.message = "HP is already full.";
+            return;
         }
+
+        int healed = ItemHeal(type);
+        const int missing = target.maxHp - target.hp;
+        if (healed > missing) healed = missing;
+
+        target.hp += healed;
+        inventory.Consume(type);
+
+        pauseMenu.message = std::string(ItemName(type)) + " restores "
+            + std::to_string(healed) + " HP to " + target.name + ".";
+        pauseMenu.itemTargeting = false;
 
         std::vector<const ItemStack*> remaining =
             ItemStacksInCategory(inventory, category);
@@ -414,6 +472,14 @@ int main()
             Audio::Play(Audio::Effect::Select);
 
         ui.Update(GetFrameTime()); //tunng
+
+        if (itemNoticeTimer > 0.0f)
+        {
+            itemNoticeTimer -= GetFrameTime();
+
+            if (itemNoticeTimer < 0.0f)
+                itemNoticeTimer = 0.0f;
+        }
 
         if (battleMusicActive)
             UpdateMusicStream(battleMusic);
@@ -791,7 +857,7 @@ int main()
             {
                 if (IsKeyPressed(KEY_F9))
                 {
-                    dungeonFloor = 50;
+                    dungeonFloor = 25;
                     loadDungeon();
                 }
                 else if (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_ESCAPE) ||
@@ -815,9 +881,21 @@ int main()
                     const int previousX = ball.GetGridX();
                     const int previousY = ball.GetGridY();
 
-                    ball.Update(map,
-                        enemy.IsActive() ? enemy.GetGridX() : -1,
-                        enemy.IsActive() ? enemy.GetGridY() : -1);
+                    std::vector<std::pair<int, int>> blockedCells;
+
+                    for (const Enemy& foe : enemies)
+                    {
+                        if (foe.IsActive())
+                            blockedCells.emplace_back(foe.GetGridX(), foe.GetGridY());
+                    }
+
+                    for (const GameMap::Chest& chest : map.GetChests())
+                    {
+                        if (!chest.opened)
+                            blockedCells.emplace_back(chest.x, chest.y);
+                    }
+
+                    ball.Update(map, blockedCells);
 
                     const int stepX = (ball.GetGridX() > previousX) ? 1
                         : ((ball.GetGridX() < previousX) ? -1 : 0);
@@ -832,8 +910,6 @@ int main()
                     {
                         cellX += stepX;
                         cellY += stepY;
-
-                        map.TryCollect(cellX, cellY, inventory);
 
                         if (cellX == map.GetExitX() && cellY == map.GetExitY())
                             reachedExit = true;
@@ -852,22 +928,66 @@ int main()
                             tryDescend();
                     }
 
-                    if (dungeonFloor % 10 != 0)
-                        enemy.Update(ball.GetGridX(), ball.GetGridY(), map);
-
-                    if (enemy.IsActive() &&
-                        enemy.GetGridX() == ball.GetGridX() &&
-                        enemy.GetGridY() == ball.GetGridY())
+                    if (dungeonFloor % 5 != 0)
                     {
-                        pendingBattle = true;
-                        pendingAmbush = true;
-                        pendingBattleTimer = UI::slashDuration;
+                        for (Enemy& foe : enemies)
+                        {
+                            if (foe.IsActive())
+                                foe.Update(ball.GetGridX(), ball.GetGridY(), map);
+                        }
                     }
 
-                    if (!pendingBattle &&
+                    encounterEnemyIndex = -1;
+
+                    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+                    {
+                        const Enemy& foe = enemies[i];
+
+                        if (foe.IsActive() &&
+                            foe.GetGridX() == ball.GetGridX() &&
+                            foe.GetGridY() == ball.GetGridY())
+                        {
+                            encounterEnemyIndex = i;
+                            pendingBattle = true;
+                            pendingAmbush = true;
+                            pendingBattleTimer = UI::slashDuration;
+                            break;
+                        }
+                    }
+
+                    bool chestInteracted = false;
+
+                    if (!pendingBattle && IsKeyPressed(KEY_J))
+                    {
+                        const int directions[5][2] = {
+                            { ball.GetFacingX(), ball.GetFacingY() },
+                            { 0, -1 },
+                            { 1, 0 },
+                            { 0, 1 },
+                            { -1, 0 }
+                        };
+
+                        for (const auto& direction : directions)
+                        {
+                            GameMap::ChestReward reward;
+
+                            if (!map.TryOpenChest(
+                                ball.GetGridX() + direction[0],
+                                ball.GetGridY() + direction[1],
+                                inventory, reward))
+                                continue;
+
+                            itemNotice = DescribeChestReward(reward);
+                            itemNoticeTimer = 2.6f;
+                            chestInteracted = true;
+                            break;
+                        }
+                    }
+
+                    if (!pendingBattle && !chestInteracted &&
                         (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_J)))
                     {
-                        const AttackPlan plan = MakeAttackPlan(ball, enemy, map);
+                        const AttackPlan plan = MakeAttackPlan(ball, enemies, map);
 
                         ball.Dash(plan.dashCells, map);
 
@@ -876,6 +996,7 @@ int main()
 
                         if (plan.willHit)
                         {
+                            encounterEnemyIndex = plan.targetIndex;
                             pendingBattle = true;
                             pendingAmbush = false;
                             pendingBattleTimer = UI::slashDuration;
@@ -901,7 +1022,11 @@ int main()
                 }
                 else if (battle->PlayerWon())
                 {
-                    enemy.SetActive(false);
+                    if (encounterEnemyIndex >= 0 &&
+                        encounterEnemyIndex < static_cast<int>(enemies.size()))
+                    {
+                        enemies[encounterEnemyIndex].SetActive(false);
+                    }
 
                     party.GainXp(battle->GetXpReward());
                     party.AddMoney(battle->GetMoneyReward());
@@ -927,18 +1052,32 @@ int main()
                     battleMusicActive = false;
                 }
 
-                if (enemy.IsActive() &&
-                    enemy.GetGridX() == ball.GetGridX() &&
-                    enemy.GetGridY() == ball.GetGridY())
+                if (encounterEnemyIndex >= 0 &&
+                    encounterEnemyIndex < static_cast<int>(enemies.size()))
                 {
-                    int enemyX = ball.GetGridX();
-                    int enemyY = ball.GetGridY();
+                    Enemy& foe = enemies[encounterEnemyIndex];
 
-                    if (map.FindFreeCell(enemyX, enemyY, ball.GetGridX(), ball.GetGridY(), 8))
-                        enemy.Reset(enemyX, enemyY, 6);
-                    else
-                        enemy.SetActive(false);
+                    if (foe.IsActive() &&
+                        foe.GetGridX() == ball.GetGridX() &&
+                        foe.GetGridY() == ball.GetGridY())
+                    {
+                        int enemyX = ball.GetGridX();
+                        int enemyY = ball.GetGridY();
+
+                        if (map.FindFreeCell(enemyX, enemyY,
+                            ball.GetGridX(), ball.GetGridY(), 8))
+                        {
+                            foe.Reset(enemyX, enemyY,
+                                GetEnemyDef(foe.GetKind()).hp);
+                        }
+                        else
+                        {
+                            foe.SetActive(false);
+                        }
+                    }
                 }
+
+                encounterEnemyIndex = -1;
             }
         }
 
@@ -952,8 +1091,11 @@ int main()
 
         if (!battle)
         {
-            ui.DrawOverworld(ball, enemy, party, map, pendingBattle, dungeonFloor,
-                !pauseOpen, overworldCamera);
+            ui.DrawOverworld(ball, enemies, party, map, pendingBattle,
+                dungeonFloor, !pauseOpen, overworldCamera);
+
+            if (!pauseOpen && itemNoticeTimer > 0.0f && !itemNotice.empty())
+                ui.DrawItemNotification(itemNotice.c_str(), itemNoticeTimer);
 
             if (pauseOpen)
                 ui.DrawPauseMenu(party, inventory, pauseMenu, dungeonFloor);

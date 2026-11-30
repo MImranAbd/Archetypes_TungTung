@@ -118,12 +118,6 @@ AttackSkill::AttackSkill()
 {
 }
 
-SlashSkill::SlashSkill()
-    : Skill("Slash", SkillKind::Attack, Element::Physical, 0, 1,
-        "A basic physical slash.")
-{
-}
-
 CleaveSkill::CleaveSkill()
     : Skill("Cleave", SkillKind::Attack, Element::Physical, 2, 2,
         "A heavy physical strike.")
@@ -145,12 +139,6 @@ StrikeSkill::StrikeSkill()
 BufuSkill::BufuSkill()
     : Skill("Bufu", SkillKind::Attack, Element::Ice, 0, 1,
         "Light ice damage to one foe.")
-{
-}
-
-BufulaSkill::BufulaSkill()
-    : Skill("Bufula", SkillKind::Attack, Element::Ice, 2, 2,
-        "Heavy ice damage to one foe.")
 {
 }
 
@@ -190,12 +178,6 @@ RakukajaSkill::RakukajaSkill()
 {
 }
 
-SukukajaSkill::SukukajaSkill()
-    : Skill("Sukukaja", SkillKind::BuffEvasion, Element::Physical, 0, 1,
-        "Raises evasion for one ally for 3 turns.")
-{
-}
-
 TarundaSkill::TarundaSkill()
     : Skill("Tarunda", SkillKind::DebuffAttack, Element::Fire, 0, 1,
         "Lowers one enemy's attack for 3 turns.")
@@ -217,12 +199,6 @@ SukundaSkill::SukundaSkill()
 SkewerSkill::SkewerSkill()
     : Skill("Skewer", SkillKind::Attack, Element::Physical, 3, 3,
         "A precise thrust that deals heavy physical damage.")
-{
-}
-
-RampageSkill::RampageSkill()
-    : Skill("Rampage", SkillKind::AttackAll, Element::Physical, 2, 4,
-        "A wild assault that strikes all foes.")
 {
 }
 
@@ -298,18 +274,6 @@ MazioSkill::MazioSkill()
 {
 }
 
-MaragiSkill::MaragiSkill()
-    : Skill("Maragi", SkillKind::AttackAll, Element::Fire, 0, 3,
-        "Light fire damage to all foes.")
-{
-}
-
-MatarukajaSkill::MatarukajaSkill()
-    : Skill("Matarukaja", SkillKind::BuffAttackAll, Element::Physical, 0, 3,
-        "Raises attack for all allies for 3 turns.")
-{
-}
-
 MarakukajaSkill::MarakukajaSkill()
     : Skill("Marakukaja", SkillKind::BuffDefenseAll, Element::Physical, 0, 3,
         "Raises defense for all allies for 3 turns.")
@@ -322,20 +286,4 @@ MasukukajaSkill::MasukukajaSkill()
 {
 }
 
-MatarundaSkill::MatarundaSkill()
-    : Skill("Matarunda", SkillKind::DebuffAttackAll, Element::Fire, 0, 3,
-        "Lowers all enemies' attack for 3 turns.")
-{
-}
 
-MarakundaSkill::MarakundaSkill()
-    : Skill("Marakunda", SkillKind::DebuffDefenseAll, Element::Ice, 0, 3,
-        "Lowers all enemies' defense for 3 turns.")
-{
-}
-
-MasukundaSkill::MasukundaSkill()
-    : Skill("Masukunda", SkillKind::DebuffAccuracyAll, Element::Physical, 0, 3,
-        "Lowers all enemies' accuracy for 3 turns.")
-{
-}

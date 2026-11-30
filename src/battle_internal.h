@@ -8,14 +8,7 @@ namespace BattleConfig
     constexpr int pointsPerMember = 2;
     constexpr int maxBuffStacks = 3;
     constexpr int buffDuration = 3;
-    constexpr int battleEnemyCount = 5;
-    constexpr int battleEnemyHp = 5;
-    constexpr int battleEnemyHpCap = 100;
-    constexpr int eliteEnemyHp = 100;
-    constexpr int eliteEnemyDamage = 20;
-    constexpr int eliteEnemyDamageStep = 10;
-    constexpr int enemyDamageBase = 6;
-    constexpr int enemyDamageCap = 14;
+    constexpr int battleEnemyMaxCount = 5;
     constexpr float smirkChance = 0.30f;
     constexpr float anxietyChance = 0.15f;
 }

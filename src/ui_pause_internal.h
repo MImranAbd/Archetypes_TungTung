@@ -15,7 +15,7 @@ namespace PauseUi
         float fraction, Color fill);
     void DrawFace(int index, float x, float y, float size);
     void DrawPartyList(const Party& party, int x, int y, int width, int selected,
-        bool targeting = false, int targetIndex = 0, bool targetAll = false);
+        bool targeting = false, int targetIndex = 0);
     void DrawPaperPanel(Rectangle panel);
     void DrawBanner(PausePage page, const Party& party);
     void DrawHint(const char* text);

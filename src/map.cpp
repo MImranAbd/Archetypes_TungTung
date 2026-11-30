@@ -4,6 +4,36 @@
 #include <raylib.h>
 #include <cstdlib>
 
+namespace
+{
+    GameMap::ChestReward RollChestReward()
+    {
+        const int roll = GetRandomValue(0, 99);
+
+        if (roll < 50)
+        {
+            const EquipmentId* ids = AllEquipmentIds();
+            const int count = AllEquipmentCount();
+            const EquipmentId id = ids[GetRandomValue(0, count - 1)];
+
+            return GameMap::ChestReward{
+                true, ItemType::Herb, id, 1
+            };
+        }
+
+        if (roll < 85)
+        {
+            return GameMap::ChestReward{
+                false, ItemType::Potion, EquipmentId::None, 2
+            };
+        }
+
+        return GameMap::ChestReward{
+            false, ItemType::Revive, EquipmentId::None, 1
+        };
+    }
+}
+
 void GameMap::CarveRoom(const Room& room)
 {
     for (int y = room.y; y < room.y + room.h; y++)
@@ -60,8 +90,7 @@ void GameMap::Generate(int& outSpawnX, int& outSpawnY, bool bossFloor)
             tiles[y][x] = Tile::Wall;
     }
 
-    pickups.clear();
-    bossLayout = false;
+    chests.clear();
 
     if (bossFloor)
     {
@@ -163,27 +192,37 @@ void GameMap::Generate(int& outSpawnX, int& outSpawnY, bool bossFloor)
         }
     }
 
-    const int pickupCount = GetRandomValue(3, 5);
+    const int chestCount = GetRandomValue(1, 3);
+    int placedChests = 0;
 
-    for (int i = 0; i < pickupCount; i++)
+    for (int attempt = 0;
+        attempt < 400 && placedChests < chestCount; attempt++)
     {
-        for (int attempt = 0; attempt < 300; attempt++)
-        {
-            const int x = GetRandomValue(1, Cols - 2);
-            const int y = GetRandomValue(1, Rows - 2);
+        const Room& room = rooms[GetRandomValue(
+            0, static_cast<int>(rooms.size()) - 1)];
 
-            if (tiles[y][x] == Tile::Wall) continue;
-            if (x == spawnX && y == spawnY) continue;
-            if (x == exitX && y == exitY) continue;
-            if (std::abs(x - spawnX) + std::abs(y - spawnY) < 3) continue;
-            if (HasPickupAt(x, y)) continue;
+        if (room.w < 4 || room.h < 4)
+            continue;
 
-            const ItemType type = (GetRandomValue(0, 9) < 7)
-                ? ItemType::Herb : ItemType::Potion;
+        const int chestX = GetRandomValue(room.x + 1, room.x + room.w - 2);
+        const int chestY = GetRandomValue(room.y + 1, room.y + room.h - 2);
 
-            pickups.push_back(Pickup{ x, y, type });
-            break;
-        }
+        if (chestX == spawnX && chestY == spawnY) continue;
+        if (chestX == exitX && chestY == exitY) continue;
+        if (HasChestAt(chestX, chestY)) continue;
+
+        int openNeighbors = 0;
+        if (!IsWall(chestX - 1, chestY)) openNeighbors++;
+        if (!IsWall(chestX + 1, chestY)) openNeighbors++;
+        if (!IsWall(chestX, chestY - 1)) openNeighbors++;
+        if (!IsWall(chestX, chestY + 1)) openNeighbors++;
+
+        if (openNeighbors < 3) continue;
+
+        chests.push_back(Chest{
+            chestX, chestY, RollChestReward(), false
+        });
+        placedChests++;
     }
 
     outSpawnX = spawnX;
@@ -205,15 +244,11 @@ void GameMap::GenerateBossLayout(int& outSpawnX, int& outSpawnY)
     spawnY = 13;
     exitX = 5;
     exitY = 13;
-    bossLayout = true;
+
+    chests.push_back(Chest{ 37, 3, RollChestReward(), false });
 
     outSpawnX = spawnX;
     outSpawnY = spawnY;
-}
-
-bool GameMap::IsBossLayout() const
-{
-    return bossLayout;
 }
 
 int GameMap::GetExitX() const
@@ -238,24 +273,36 @@ bool GameMap::IsWall(int x, int y) const
     return tiles[y][x] == Tile::Wall;
 }
 
-bool GameMap::HasPickupAt(int x, int y) const
+bool GameMap::HasChestAt(int x, int y) const
 {
-    for (const Pickup& pickup : pickups)
+    for (const Chest& chest : chests)
     {
-        if (pickup.x == x && pickup.y == y) return true;
+        if (chest.x == x && chest.y == y) return true;
     }
 
     return false;
 }
 
-bool GameMap::TryCollect(int x, int y, Inventory& inventory)
+const std::vector<GameMap::Chest>& GameMap::GetChests() const
 {
-    for (int i = 0; i < static_cast<int>(pickups.size()); i++)
-    {
-        if (pickups[i].x != x || pickups[i].y != y) continue;
+    return chests;
+}
 
-        inventory.Add(pickups[i].type, 1);
-        pickups.erase(pickups.begin() + i);
+bool GameMap::TryOpenChest(int x, int y, Inventory& inventory, ChestReward& reward)
+{
+    for (Chest& chest : chests)
+    {
+        if (chest.x != x || chest.y != y) continue;
+        if (chest.opened) return false;
+
+        chest.opened = true;
+        reward = chest.reward;
+
+        if (reward.isEquipment)
+            inventory.AddEquipment(reward.equipment, reward.quantity);
+        else
+            inventory.Add(reward.item, reward.quantity);
+
         return true;
     }
 
@@ -270,7 +317,7 @@ bool GameMap::FindFreeCell(int& x, int& y, int avoidX, int avoidY, int minDistan
         const int candidateY = GetRandomValue(0, Rows - 1);
 
         if (IsWall(candidateX, candidateY)) continue;
-        if (HasPickupAt(candidateX, candidateY)) continue;
+        if (HasChestAt(candidateX, candidateY)) continue;
         if (candidateX == avoidX && candidateY == avoidY) continue;
         if (candidateX == exitX && candidateY == exitY) continue;
         if (candidateX == spawnX && candidateY == spawnY) continue;
@@ -288,7 +335,7 @@ bool GameMap::FindFreeCell(int& x, int& y, int avoidX, int avoidY, int minDistan
         for (int cx = 0; cx < Cols; cx++)
         {
             if (IsWall(cx, cy)) continue;
-            if (HasPickupAt(cx, cy)) continue;
+            if (HasChestAt(cx, cy)) continue;
             if (cx == avoidX && cy == avoidY) continue;
             if (cx == exitX && cy == exitY) continue;
             if (cx == spawnX && cy == spawnY) continue;
@@ -346,15 +393,5 @@ void GameMap::Draw() const
             18 - step * 4, 3, Theme::Gold);
     }
 
-    for (const Pickup& pickup : pickups)
-    {
-        const float cx = pickup.x * TileSize + TileSize / 2.0f;
-        const float cy = pickup.y * TileSize + TileSize / 2.0f;
-        const Color color = (pickup.type == ItemType::Herb)
-            ? Theme::Forest : Theme::Gold;
-
-        DrawPoly({ cx, cy }, 4, 10.0f, 45.0f, color);
-        DrawPolyLinesEx({ cx, cy }, 4, 10.0f, 45.0f, 2.0f, Theme::Ink);
-    }
 }
 

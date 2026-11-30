@@ -95,8 +95,8 @@ struct EnemyDef
     const char* name;
     const char* spritePath;
     Element weakness;
-    int hpBonus;
-    int attackBonus;
+    int hp;
+    int attack;
     EnemySkillDef skills[2];
 };
 
