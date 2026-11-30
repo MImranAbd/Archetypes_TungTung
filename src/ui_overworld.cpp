@@ -2,8 +2,25 @@
 #include "ui_internal.h"
 #include "theme.h"
 #include <raylib.h>
-
 using namespace UiInternal;
+
+namespace
+{
+    void DrawHudText(const char* text, int x, int y, int size, Color color,
+        bool bold = false)
+    {
+        UiDrawText(text, x + 1, y + 2, size, Fade(BLACK, 0.75f), bold);
+        UiDrawText(text, x, y, size, color, bold);
+    }
+
+    void DrawHudTextCentered(const char* text, int centerX, int y, int size,
+        Color color, bool bold = false)
+    {
+        DrawHudText(text, centerX - UiMeasureText(text, size, bold) / 2, y,
+            size, color, bold);
+    }
+}
+
 AttackPlan MakeAttackPlan(const Ball& ball,
     const std::vector<Enemy>& enemies, const GameMap& map)
 {
@@ -86,7 +103,7 @@ void UI::DrawOverworld(const Ball& ball, const std::vector<Enemy>& enemies,
     const Party& party, const GameMap& map, bool pendingBattle,
     int dungeonFloor, bool showHud, const Camera2D& camera) const
 {
-    DrawBackdrop();
+    ClearBackground({ 18, 17, 26, 255 });
     BeginMode2D(camera);
     map.Draw(DungeonTiles, DungeonFloorDetails);
 
@@ -245,53 +262,307 @@ void UI::DrawOverworld(const Ball& ball, const std::vector<Enemy>& enemies,
     const int width = GetScreenWidth();
     const int height = GetScreenHeight();
 
-    DrawRectangle(0, 0, width, 78, Fade(Theme::Parchment, 0.96f));
-    DrawRectangle(0, 77, width, 1, Fade(Theme::Ink, 0.4f));
+    const int vignette = 190;
+    const Color edge = Fade(BLACK, 0.58f);
+    const Color clear = BLANK;
 
-    DrawRectangle(0, height - 60, width, 60, Fade(Theme::Parchment, 0.96f));
-    DrawRectangle(0, height - 60, width, 1, Fade(Theme::Ink, 0.4f));
+    DrawRectangleGradientV(0, 0, width, vignette, edge, clear);
+    DrawRectangleGradientV(0, height - vignette, width, vignette, clear, edge);
+    DrawRectangleGradientH(0, 0, vignette, height, edge, clear);
+    DrawRectangleGradientH(width - vignette, 0, vignette, height, clear, edge);
 
-    const char* floorText = TextFormat("DUNGEON FLOOR %d", dungeonFloor);
-    DrawCentered(floorText, width / 2, 30, 20, Theme::Muted);
+    DrawHudTextCentered(TextFormat("DUNGEON FLOOR %d", dungeonFloor),
+        width / 2, 18, 18, Theme::Paper);
 
-    UiDrawText(TextFormat("PARTY  %d / %d", party.GetTotalHp(), party.GetTotalMaxHp()),
-        24, 30, 20, Theme::Ink);
+    DrawHudText("WASD  MOVE     SHIFT  RUN     SPACE  SLASH     J  OPEN     P / TAB  MENU     I  ITEMS",
+        24, height - 36, 16, Fade(Theme::Paper, 0.90f));
 
-    const Rectangle partyBar = { 24.0f, 58.0f, 220.0f, 10.0f };
-    DrawHpBar(partyBar, party.GetTotalHp(), party.GetTotalMaxHp(), Theme::Forest);
+    const int reach = ball.IsRunning() ? 3 : (ball.IsMoving() ? 2 : 1);
+    const char* reachText = TextFormat("REACH  %d", reach);
+    DrawHudText(reachText,
+        width - UiMeasureText(reachText, 16) - 24, height - 36, 16,
+        Fade(Theme::Paper, 0.90f));
 
-    int foeCount = 0;
-    int foeHp = 0;
-    int foeMaxHp = 0;
+    DrawMinimap(ball, map, enemies);
+    DrawPartyStatus(party);
+}
+
+void UI::DrawMinimap(const Ball& ball, const GameMap& map,
+    const std::vector<Enemy>& enemies) const
+{
+    const float radius = 138.0f;
+    const float centerX = 184.0f;
+    const float centerY = GetScreenHeight() - 205.0f;
+    const Color fog = { 170, 167, 160, 255 };
+    const Color floor = { 225, 222, 212, 255 };
+    const Color ink = Theme::Ink;
+    const float scale = 5.5f;
+    const float mapWidth = GameMap::Cols * scale;
+    const float mapHeight = GameMap::Rows * scale;
+    const float mapLeft = centerX - mapWidth / 2.0f;
+    const float mapTop = centerY - mapHeight / 2.0f;
+    const float clipRadius = radius - 10.0f;
+    const float clipRadiusSq = clipRadius * clipRadius;
+
+    DrawCircle(static_cast<int>(centerX) + 5,
+        static_cast<int>(centerY) + 7,
+        static_cast<int>(radius) + 2, Fade(BLACK, 0.35f));
+    DrawCircle(static_cast<int>(centerX), static_cast<int>(centerY),
+        static_cast<int>(radius), fog);
+
+    for (int y = 2; y < GameMap::Rows - 2; y++)
+    {
+        for (int x = 2; x < GameMap::Cols - 2; x++)
+        {
+            if (!map.IsExplored(x, y) || map.IsWall(x, y)) continue;
+
+            const float cellCenterX = mapLeft + x * scale + scale / 2.0f;
+            const float cellCenterY = mapTop + y * scale + scale / 2.0f;
+            const float dx = cellCenterX - centerX;
+            const float dy = cellCenterY - centerY;
+
+            if (dx * dx + dy * dy > clipRadiusSq) continue;
+
+            DrawRectangle(
+                static_cast<int>(mapLeft + x * scale),
+                static_cast<int>(mapTop + y * scale),
+                static_cast<int>(scale + 1.0f),
+                static_cast<int>(scale + 1.0f),
+                floor);
+        }
+    }
+
+    for (int y = 2; y < GameMap::Rows - 2; y++)
+    {
+        for (int x = 2; x < GameMap::Cols - 2; x++)
+        {
+            if (!map.IsExplored(x, y) || !map.IsWall(x, y)) continue;
+
+            const bool boundary = !map.IsWall(x - 1, y) ||
+                !map.IsWall(x + 1, y) ||
+                !map.IsWall(x, y - 1) ||
+                !map.IsWall(x, y + 1);
+
+            if (!boundary) continue;
+
+            const float cellCenterX = mapLeft + x * scale + scale / 2.0f;
+            const float cellCenterY = mapTop + y * scale + scale / 2.0f;
+            const float dx = cellCenterX - centerX;
+            const float dy = cellCenterY - centerY;
+
+            if (dx * dx + dy * dy > clipRadiusSq) continue;
+
+            DrawRectangle(
+                static_cast<int>(mapLeft + x * scale),
+                static_cast<int>(mapTop + y * scale),
+                static_cast<int>(scale + 1.0f),
+                static_cast<int>(scale + 1.0f),
+                Fade(ink, 0.92f));
+        }
+    }
+
+    for (const GameMap::Chest& chest : map.GetChests())
+    {
+        if (!map.IsExplored(chest.x, chest.y)) continue;
+
+        const float chestX = mapLeft + chest.x * scale + scale / 2.0f;
+        const float chestY = mapTop + chest.y * scale + scale / 2.0f;
+        const float dx = chestX - centerX;
+        const float dy = chestY - centerY;
+
+        if (dx * dx + dy * dy > clipRadiusSq) continue;
+
+        const int markerX = static_cast<int>(chestX - 4.0f);
+        const int markerY = static_cast<int>(chestY - 4.0f);
+
+        DrawRectangle(markerX, markerY, 8, 8, Theme::Gold);
+        DrawRectangleLines(markerX, markerY, 8, 8, ink);
+
+        if (chest.opened)
+        {
+            DrawLineEx({ chestX - 4.0f, chestY - 4.0f },
+                { chestX + 4.0f, chestY + 4.0f }, 1.5f, ink);
+            DrawLineEx({ chestX - 4.0f, chestY + 4.0f },
+                { chestX + 4.0f, chestY - 4.0f }, 1.5f, ink);
+        }
+    }
+
+    const float exitX = mapLeft + map.GetExitX() * scale + scale / 2.0f;
+    const float exitY = mapTop + map.GetExitY() * scale + scale / 2.0f;
+    const float exitDx = exitX - centerX;
+    const float exitDy = exitY - centerY;
+
+    if (map.IsExplored(map.GetExitX(), map.GetExitY()) &&
+        exitDx * exitDx + exitDy * exitDy <= clipRadiusSq)
+    {
+        DrawCircle(static_cast<int>(exitX), static_cast<int>(exitY), 4,
+            Fade(ink, 0.90f));
+        DrawCircle(static_cast<int>(exitX), static_cast<int>(exitY), 3,
+            Theme::Gold);
+    }
 
     for (const Enemy& enemy : enemies)
     {
         if (!enemy.IsActive()) continue;
+        if (!map.IsExplored(enemy.GetGridX(), enemy.GetGridY())) continue;
 
-        foeCount++;
-        foeHp += enemy.GetHp();
-        foeMaxHp += enemy.GetMaxHp();
+        const float enemyX = mapLeft + enemy.GetGridX() * scale + scale / 2.0f;
+        const float enemyY = mapTop + enemy.GetGridY() * scale + scale / 2.0f;
+        const float dx = enemyX - centerX;
+        const float dy = enemyY - centerY;
+
+        if (dx * dx + dy * dy > clipRadiusSq) continue;
+
+        DrawPoly({ enemyX, enemyY }, 4, 5.0f, 45.0f,
+            Fade(ink, 0.90f));
+        DrawPoly({ enemyX, enemyY }, 4, 3.5f, 45.0f,
+            Color{ 224, 94, 62, 255 });
     }
 
-    if (foeCount > 0)
+    const float playerX = mapLeft + ball.GetGridX() * scale + scale / 2.0f;
+    const float playerY = mapTop + ball.GetGridY() * scale + scale / 2.0f;
+    const float playerDx = playerX - centerX;
+    const float playerDy = playerY - centerY;
+
+    if (playerDx * playerDx + playerDy * playerDy <= clipRadiusSq)
     {
-        UiDrawText(TextFormat("FOES  %d  %d / %d", foeCount, foeHp, foeMaxHp),
-            width - 244, 30, 20, Theme::Ink);
+        const float facingX = static_cast<float>(ball.GetFacingX());
+        const float facingY = static_cast<float>(ball.GetFacingY());
+        const Vector2 tip = {
+            playerX + facingX * 12.0f, playerY + facingY * 12.0f
+        };
+        const Vector2 base = {
+            playerX + facingX * 5.0f, playerY + facingY * 5.0f
+        };
+        const Vector2 side = { -facingY * 5.0f, facingX * 5.0f };
 
-        const Rectangle enemyBar = { static_cast<float>(width) - 244.0f, 58.0f, 220.0f, 10.0f };
-        DrawHpBar(enemyBar, foeHp, foeMaxHp, Theme::Burgundy);
+        DrawTriangle(tip,
+            { base.x + side.x, base.y + side.y },
+            { base.x - side.x, base.y - side.y }, WHITE);
+        DrawTriangleLines(tip,
+            { base.x + side.x, base.y + side.y },
+            { base.x - side.x, base.y - side.y },
+            Fade(ink, 0.80f));
+
+        DrawCircle(static_cast<int>(playerX), static_cast<int>(playerY),
+            5, ink);
+        DrawCircle(static_cast<int>(playerX), static_cast<int>(playerY),
+            3, Theme::Red);
     }
-    else
+
+    DrawRing({ centerX, centerY }, radius - 2.0f, radius + 2.0f,
+        0.0f, 360.0f, 64, ink);
+    DrawRing({ centerX, centerY }, radius + 11.0f, radius + 14.0f,
+        120.0f, 300.0f, 48, Fade(Theme::Muted, 0.90f));
+}
+
+void UI::DrawPartyStatus(const Party& party) const
+{
+    const float baseY = static_cast<float>(GetScreenHeight()) - 300.0f;
+    const Vector2 partyStatusOffset = { 0.0f, 0.0f };
+
+    const Vector2 elizaPosition = { 320.0f, baseY };
+    const Vector2 aresPosition = { 340.0f, baseY + 54.0f };
+    const Vector2 leoPosition = { 345.0f, baseY + 108.0f };
+    const Vector2 troyPosition = { 330.0f, baseY + 162.0f };
+
+    const Vector2 memberPositions[4] = {
+        elizaPosition, aresPosition, leoPosition, troyPosition
+    };
+
+    const float nameOffsetX = 27.0f;
+    const float barWidth = 180.0f;
+    const int memberCount = static_cast<int>(party.Members().size());
+    const int rowCount = (memberCount < 4) ? memberCount : 4;
+
+    if (rowCount <= 0)
+        return;
+
+    for (int i = 0; i < rowCount; i++)
     {
-        UiDrawText("CLEARED", width - 244, 30, 20, Theme::Muted);
+        const Character& member = party.Members()[i];
+        const float avatarCenterX = memberPositions[i].x + partyStatusOffset.x;
+        const float centerY = memberPositions[i].y + partyStatusOffset.y;
+        const float nameX = avatarCenterX + nameOffsetX;
+        const Texture2D head = PartyHeads[i];
+
+        if (head.id > 0)
+        {
+            const float maxWidth = 48.0f;
+            const float maxHeight = 40.0f;
+            float scale = maxWidth / head.width;
+            if (head.height * scale > maxHeight)
+                scale = maxHeight / head.height;
+
+            const float width = head.width * scale;
+            const float height = head.height * scale;
+            const Rectangle source = {
+                0.0f, 0.0f, static_cast<float>(head.width),
+                static_cast<float>(head.height)
+            };
+            const Rectangle destination = {
+                avatarCenterX - width / 2.0f, centerY - height / 2.0f,
+                width, height
+            };
+
+            DrawTexturePro(head, source, destination,
+                { 0.0f, 0.0f }, 0.0f, WHITE);
+        }
+        else
+        {
+            const char initial[2] = {
+                (member.name != nullptr && member.name[0] != '\0')
+                    ? member.name[0] : '?',
+                '\0'
+            };
+            DrawHudTextCentered(initial,
+                static_cast<int>(avatarCenterX),
+                static_cast<int>(centerY - 10), 20, Theme::Paper, true);
+        }
+
+        const bool fallen = (member.hp <= 0);
+        const Color nameColor = fallen
+            ? Fade(Theme::Red, 0.85f) : Theme::Paper;
+
+        DrawHudText(member.name != nullptr ? member.name : "?",
+            static_cast<int>(nameX), static_cast<int>(centerY - 22), 20,
+            nameColor);
+
+        const Rectangle bar = {
+            nameX, centerY + 4.0f, barWidth, 8.0f
+        };
+
+        DrawRectangleRec(bar, Fade(Theme::Gold, 0.25f));
+
+        float ratio = 0.0f;
+        if (member.maxHp > 0)
+            ratio = static_cast<float>(member.hp) / member.maxHp;
+
+        if (ratio < 0.0f) ratio = 0.0f;
+        if (ratio > 1.0f) ratio = 1.0f;
+
+        if (ratio > 0.0f)
+        {
+            const Color fill = (ratio <= 0.30f)
+                ? Theme::Red : Theme::Forest;
+
+            DrawRectangleRec(
+                { bar.x, bar.y, bar.width * ratio, bar.height }, fill);
+        }
+
+        DrawRectangleLinesEx(bar, 1.0f, Fade(Theme::Paper, 0.25f));
+
+        DrawHudText(TextFormat("%d/%d", member.hp, member.maxHp),
+            static_cast<int>(nameX + barWidth + 8.0f),
+            static_cast<int>(centerY - 4.0f), 14,
+            Fade(Theme::Paper, 0.82f));
+
+        DrawRectangle(static_cast<int>(avatarCenterX - 16.0f),
+            static_cast<int>(centerY + 28.0f),
+            static_cast<int>(nameX + barWidth + 58.0f -
+                (avatarCenterX - 16.0f)), 1,
+            Fade(Theme::Paper, 0.48f));
     }
-
-    UiDrawText("WASD  MOVE     SHIFT  RUN     SPACE  SLASH     J  OPEN     P / TAB  MENU     I  ITEMS",
-        24, height - 42, 18, Theme::Muted);
-
-    const int reach = ball.IsRunning() ? 3 : (ball.IsMoving() ? 2 : 1);
-    const char* reachText = TextFormat("REACH  %d", reach);
-    UiDrawText(reachText, width - UiMeasureText(reachText, 18) - 24, height - 42, 18, Theme::Muted);
 }
 
 void UI::DrawItemNotification(const char* itemName, float timer) const
@@ -302,28 +573,27 @@ void UI::DrawItemNotification(const char* itemName, float timer) const
     const int width = GetScreenWidth();
     const int boxWidth = 420;
     const int boxHeight = 74;
-    int x = width / 2 + 170;
+    int x = width - boxWidth - 24;
 
-    if (x + boxWidth > width - 24)
-        x = width - boxWidth - 24;
+    if (x < 24)
+        x = 24;
 
     const int y = 104;
     float alpha = (timer < 0.35f) ? timer / 0.35f : 1.0f;
     if (alpha < 0.0f) alpha = 0.0f;
 
     DrawRectangle(x + 5, y + 5, boxWidth, boxHeight,
-        Fade(Theme::Ink, 0.18f * alpha));
+        Fade(BLACK, 0.24f * alpha));
     DrawRectangle(x, y, boxWidth, boxHeight,
-        Fade(Theme::Parchment, 0.97f * alpha));
-    DrawRectangle(x, y, 7, boxHeight, Fade(Theme::Gold, alpha));
+        Fade(BLACK, 0.46f * alpha));
     DrawRectangleLinesEx(
         { (float)x, (float)y, (float)boxWidth, (float)boxHeight },
-        2.0f, Fade(Theme::Ink, 0.55f * alpha));
+        2.0f, Fade(WHITE, 0.88f * alpha));
 
     UiDrawText("ITEM ACQUIRED", x + 24, y + 13, 14,
-        Fade(Theme::Muted, alpha), true);
+        Fade(Theme::Paper, 0.62f * alpha), true);
     UiDrawText(itemName, x + 24, y + 33, 26,
-        Fade(Theme::Ink, alpha), true);
+        Fade(Theme::Paper, alpha), true);
 }
 
 void UI::DrawAttackIndicator(const Ball& ball,
@@ -389,5 +659,6 @@ void UI::DrawSlash() const
     DrawLineEx(from1, to1, 6.0f, Fade(Theme::Ink, alpha));
     DrawLineEx(from2, to2, 2.0f, Fade(Theme::Gold, alpha));
 }
+
 
 

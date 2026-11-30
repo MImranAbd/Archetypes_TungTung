@@ -113,14 +113,7 @@ namespace PauseUi
         const Character& character = party.Members()[memberIndex];
         const int width = GetScreenWidth();
 
-        if (memberIndex == 0 && MenuPortrait.id > 0)
-        {
-            DrawTexturePro(MenuPortrait,
-                { 0.0f, 0.0f, (float)MenuPortrait.width, (float)MenuPortrait.height },
-                { (float)width - 660.0f, 180.0f, 620.0f, 620.0f },
-                { 0.0f, 0.0f }, 0.0f, WHITE);
-        }
-        else if (PartyBattlePoses[memberIndex].id > 0)
+        if (PartyBattlePoses[memberIndex].id > 0)
         {
             DrawTexturePro(PartyBattlePoses[memberIndex], { 0.0f, 0.0f, 32.0f, 32.0f },
                 { (float)width - 620.0f, 180.0f, 540.0f, 540.0f },

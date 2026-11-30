@@ -142,9 +142,13 @@ namespace PauseUi
 
     void DrawBanner(PausePage page, const Party& party)
     {
-        const int width = GetScreenWidth();
+        (void)party;
 
-        DrawRectangle(0, 0, width, bannerHeight, PageBannerColor(page));
+        const int width = GetScreenWidth();
+        const int bannerOffsetY = 24;
+
+        DrawRectangle(0, bannerOffsetY, width, bannerHeight,
+            PageBannerColor(page));
 
         const int titleIndex = static_cast<int>(page) - 1;
 
@@ -162,7 +166,8 @@ namespace PauseUi
 
             DrawTexturePro(title, { 0.0f, 0.0f, (float)title.width, (float)title.height },
                 { (float)width - 40.0f - titleWidth,
-                  (bannerHeight - titleHeight) / 2.0f, titleWidth, titleHeight },
+                  bannerOffsetY + (bannerHeight - titleHeight) / 2.0f,
+                  titleWidth, titleHeight },
                 { 0.0f, 0.0f }, 0.0f, WHITE);
         }
         else
@@ -170,12 +175,8 @@ namespace PauseUi
             const char* title = PageTitle(page);
             const int titleSize = 100;
             UiDrawText(title, width - 50 - UiMeasureText(title, titleSize, true),
-                8, titleSize, WHITE, true);
+                bannerOffsetY + 8, titleSize, WHITE, true);
         }
-
-        UiDrawText("ARCHETYPES", 40, 24, 24, Fade(WHITE, 0.75f), true);
-        UiDrawText(TextFormat("MNY %d", party.GetMoney()), 40, 62, 22,
-            Fade(WHITE, 0.85f), true);
     }
 
     void DrawHint(const char* text)
@@ -205,9 +206,15 @@ namespace PauseUi
                 { 217, 217, 217, 255 });
         }
 
-        if (SpritesLoaded && ElizaWalkDown[0].id > 0)
+        if (SpritesLoaded && ElizaWalkUp[0].id > 0)
         {
-            DrawTexturePro(ElizaWalkDown[0], { 0.0f, 0.0f, 32.0f, 32.0f },
+            const int frame = static_cast<int>(GetTime() * 6.0f) % 4;
+            Texture2D walkFrame = ElizaWalkUp[frame];
+
+            if (walkFrame.id <= 0)
+                walkFrame = ElizaWalkUp[0];
+
+            DrawTexturePro(walkFrame, { 0.0f, 0.0f, 32.0f, 32.0f },
                 { (float)width / 2.0f - 48.0f, 86.0f, 96.0f, 96.0f },
                 { 0.0f, 0.0f }, 0.0f, WHITE);
         }
@@ -215,13 +222,15 @@ namespace PauseUi
         const char* labels[6] = {
             "ITEM", "EQUIP", "SKILLS", "QUESTS", "MEMBER", "SYSTEMS"
         };
+        const int menuSizes[6] = { 50, 64, 80, 98, 118, 142 };
 
-        int y = 236;
+        int y = 220;
 
         for (int i = 0; i < 6; i++)
         {
             const bool selected = (i == menuIndex);
-            const int size = selected ? 68 : 60;
+            const int baseSize = menuSizes[i];
+            const int size = baseSize + (selected ? 6 : 0);
             const int textWidth = UiMeasureText(labels[i], size, selected);
             const int x = width / 2 - textWidth / 2;
 
@@ -236,7 +245,7 @@ namespace PauseUi
                 DrawRectangle(x, y + size + 4, textWidth, 3, Theme::Gold);
             }
 
-            y += 104;
+            y += baseSize + 40;
         }
 
         UiDrawText(TextFormat("MNY %d", party.GetMoney()),

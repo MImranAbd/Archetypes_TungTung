@@ -161,6 +161,7 @@ int main()
         const bool bossFloor = (dungeonFloor % 5 == 0);
         map.Generate(newSpawnX, newSpawnY, bossFloor);
         ball.SetGridPosition(newSpawnX, newSpawnY);
+        map.Reveal(newSpawnX, newSpawnY, 7);
         snapCamera = true;
 
         enemies.clear();
@@ -896,6 +897,7 @@ int main()
                     }
 
                     ball.Update(map, blockedCells);
+                    map.Reveal(ball.GetGridX(), ball.GetGridY(), 7);
 
                     const int stepX = (ball.GetGridX() > previousX) ? 1
                         : ((ball.GetGridX() < previousX) ? -1 : 0);
@@ -990,6 +992,7 @@ int main()
                         const AttackPlan plan = MakeAttackPlan(ball, enemies, map);
 
                         ball.Dash(plan.dashCells, map);
+                        map.Reveal(ball.GetGridX(), ball.GetGridY(), 7);
 
                         if (plan.reach > 0)
                             ui.StartSlash(plan.targetX, plan.targetY);

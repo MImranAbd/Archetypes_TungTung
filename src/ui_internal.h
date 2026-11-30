@@ -22,6 +22,7 @@ namespace UiInternal
     extern Texture2D ElizaWalkUp[4];
     extern Texture2D PartyBattlePoses[4];
     extern Texture2D PartyAttackPoses[4];
+    extern Texture2D PartyHeads[4];
     extern Texture2D MenuPortrait;
     extern Texture2D MenuPolygon;
     extern Texture2D MenuTitles[6];

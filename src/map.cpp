@@ -92,6 +92,12 @@ void GameMap::Generate(int& outSpawnX, int& outSpawnY, bool bossFloor)
 
     chests.clear();
 
+    for (int y = 0; y < Rows; y++)
+    {
+        for (int x = 0; x < Cols; x++)
+            explored[y][x] = false;
+    }
+
     if (bossFloor)
     {
         GenerateBossLayout(outSpawnX, outSpawnY);
@@ -271,6 +277,28 @@ bool GameMap::IsWall(int x, int y) const
     if (!IsInside(x, y)) return true;
 
     return tiles[y][x] == Tile::Wall;
+}
+
+bool GameMap::IsExplored(int x, int y) const
+{
+    if (!IsInside(x, y)) return false;
+
+    return explored[y][x];
+}
+
+void GameMap::Reveal(int x, int y, int radius)
+{
+    for (int dy = -radius; dy <= radius; dy++)
+    {
+        for (int dx = -radius; dx <= radius; dx++)
+        {
+            const int revealX = x + dx;
+            const int revealY = y + dy;
+
+            if (IsInside(revealX, revealY))
+                explored[revealY][revealX] = true;
+        }
+    }
 }
 
 bool GameMap::HasChestAt(int x, int y) const

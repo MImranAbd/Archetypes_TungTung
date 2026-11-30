@@ -75,6 +75,9 @@ public:
 private:
     void DrawAttackIndicator(const Ball& ball,
         const std::vector<Enemy>& enemies, const GameMap& map) const;
+    void DrawMinimap(const Ball& ball, const GameMap& map,
+        const std::vector<Enemy>& enemies) const;
+    void DrawPartyStatus(const Party& party) const;
     void DrawSlash() const;
 
     float slashTimer;

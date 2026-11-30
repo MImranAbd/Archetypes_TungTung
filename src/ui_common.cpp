@@ -18,6 +18,7 @@ namespace UiInternal
     Texture2D ElizaWalkUp[4] = {};
     Texture2D PartyBattlePoses[4] = {};
     Texture2D PartyAttackPoses[4] = {};
+    Texture2D PartyHeads[4] = {};
     Texture2D MenuPortrait = {};
     Texture2D MenuPolygon = {};
     Texture2D MenuTitles[6] = {};
@@ -266,10 +267,18 @@ UI::UI()
         "res/draw/Character/TROY/AttackTroy.png"
     };
 
+    const char* const headPaths[4] = {
+        "res/draw/Character/ElizaHead.png",
+        "res/draw/Character/AresHead.png",
+        "res/draw/Character/LeoHead.png",
+        "res/draw/Character/TroyHead.png"
+    };
+
     for (int i = 0; i < 4; i++)
     {
         PartyBattlePoses[i] = LoadTexture(battlePaths[i]);
         PartyAttackPoses[i] = LoadTexture(attackPaths[i]);
+        PartyHeads[i] = LoadTexture(headPaths[i]);
     }
 
     for (int i = 0; i < EnemyKindCount; i++)
@@ -322,6 +331,7 @@ UI::UI()
         if (ElizaWalkUp[i].id > 0) SetTextureFilter(ElizaWalkUp[i], TEXTURE_FILTER_POINT);
         if (PartyBattlePoses[i].id > 0) SetTextureFilter(PartyBattlePoses[i], TEXTURE_FILTER_POINT);
         if (PartyAttackPoses[i].id > 0) SetTextureFilter(PartyAttackPoses[i], TEXTURE_FILTER_POINT);
+        if (PartyHeads[i].id > 0) SetTextureFilter(PartyHeads[i], TEXTURE_FILTER_POINT);
     }
 
     if (ElizaStand.id > 0) SetTextureFilter(ElizaStand, TEXTURE_FILTER_POINT);
