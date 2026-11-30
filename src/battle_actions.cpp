@@ -124,6 +124,8 @@ void Battle::Defend()
 {
     if (phase != Phase::PlayerTurn) return;
 
+    Audio::Play(Audio::Effect::EvasionUp);
+
     Character& actor = party.Active();
     actor.smirk = false;
     actor.anxious = false;
@@ -415,6 +417,7 @@ void Battle::UseSkill(int skillIndex)
 
         case SkillKind::Charge:
         {
+            Audio::Play(Audio::Effect::Charge);
             actor.charged = true;
 
             lastActionHasTarget = true;
@@ -428,6 +431,7 @@ void Battle::UseSkill(int skillIndex)
 
         case SkillKind::Concentrate:
         {
+            Audio::Play(Audio::Effect::Focus);
             actor.concentrated = true;
 
             lastActionHasTarget = true;
@@ -706,6 +710,7 @@ bool Battle::UseItem(ItemType type, int targetIndex)
     }
 
     inventory.Consume(type);
+    Audio::Play(Audio::Effect::Heal);
 
     Character& actor = party.Active();
     actor.smirk = false;

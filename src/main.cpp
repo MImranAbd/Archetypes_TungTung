@@ -36,6 +36,14 @@ enum class AppState
     Playing
 };
 
+enum class BackgroundTrack
+{
+    None,
+    Home,
+    Dungeon,
+    Battle
+};
+
 int main()
 {
     constexpr int screenWidth = 1920;
@@ -71,24 +79,76 @@ int main()
 
     InitAudioDevice();
 
+    Music homeMusic = {};
+    Music dungeonMusic = {};
     Music battleMusic = {};
-    bool battleMusicActive = false;
 
     if (IsAudioDeviceReady())
     {
         Audio::Load();
+        homeMusic = LoadMusicStream("res/ost/Home Screen Background Sound.mp3");
+        dungeonMusic = LoadMusicStream("res/ost/Dungeon Background Sound.mp3");
         battleMusic = LoadMusicStream("res/ost/BattleB2.mp3");
+        homeMusic.looping = true;
+        dungeonMusic.looping = true;
         battleMusic.looping = true;
+
+        if (homeMusic.frameCount > 0)
+            SetMusicVolume(homeMusic, 0.7f);
+        else
+            TraceLog(LOG_WARNING, "Audio: unable to load home screen music");
+
+        if (dungeonMusic.frameCount > 0)
+            SetMusicVolume(dungeonMusic, 0.7f);
+        else
+            TraceLog(LOG_WARNING, "Audio: unable to load dungeon music");
 
         if (battleMusic.frameCount > 0)
             SetMusicVolume(battleMusic, 0.7f);
+        else
+            TraceLog(LOG_WARNING, "Audio: unable to load battle music");
     }
 
     AppState state = AppState::MainMenu;
+    BackgroundTrack activeBackgroundTrack = BackgroundTrack::None;
     int menuSelection = 0;
     bool helpOpen = false;
     bool quitRequested = false;
     bool ending = false;
+
+    auto musicForTrack = [&](BackgroundTrack track) -> Music*
+    {
+        switch (track)
+        {
+            case BackgroundTrack::Home: return &homeMusic;
+            case BackgroundTrack::Dungeon: return &dungeonMusic;
+            case BackgroundTrack::Battle: return &battleMusic;
+            case BackgroundTrack::None: return nullptr;
+        }
+
+        return nullptr;
+    };
+
+    auto switchBackgroundTrack = [&](BackgroundTrack track)
+    {
+        if (track == activeBackgroundTrack)
+            return;
+
+        Music* activeMusic = musicForTrack(activeBackgroundTrack);
+        if (activeMusic != nullptr && activeMusic->frameCount > 0)
+            StopMusicStream(*activeMusic);
+
+        activeBackgroundTrack = BackgroundTrack::None;
+
+        Music* nextMusic = musicForTrack(track);
+        if (nextMusic == nullptr || nextMusic->frameCount <= 0 ||
+            nextMusic->stream.buffer == nullptr)
+            return;
+
+        SeekMusicStream(*nextMusic, 0.0f);
+        PlayMusicStream(*nextMusic);
+        activeBackgroundTrack = track;
+    };
 
     bool pendingBattle = false;
     bool pendingAmbush = false;
@@ -296,12 +356,6 @@ int main()
         dungeonFloor = 1;
         battle.reset();
 
-        if (battleMusicActive)
-        {
-            StopMusicStream(battleMusic);
-            battleMusicActive = false;
-        }
-
         pendingBattle = false;
         pendingAmbush = false;
         pauseOpen = false;
@@ -356,6 +410,7 @@ int main()
             target.smirk = false;
             target.anxious = false;
             inventory.Consume(type);
+            Audio::Play(Audio::Effect::Heal);
 
             pauseMenu.message = std::string(ItemName(type)) + " revives "
                 + target.name + " with " + std::to_string(restored) + " HP!";
@@ -396,6 +451,7 @@ int main()
 
         target.hp += healed;
         inventory.Consume(type);
+        Audio::Play(Audio::Effect::Heal);
 
         pauseMenu.message = std::string(ItemName(type)) + " restores "
             + std::to_string(healed) + " HP to " + target.name + ".";
@@ -431,6 +487,7 @@ int main()
 
         if (party.EquipItem(pauseMenu.memberIndex, slot, id, inventory))
         {
+            Audio::Play(Audio::Effect::Equip);
             pauseMenu.message = std::string(EquipSlotName(slot)) + ": "
                 + GetEquipment(id).name;
         }
@@ -482,8 +539,14 @@ int main()
                 itemNoticeTimer = 0.0f;
         }
 
-        if (battleMusicActive)
-            UpdateMusicStream(battleMusic);
+        const BackgroundTrack requestedTrack = state == AppState::MainMenu
+            ? BackgroundTrack::Home
+            : (battle ? BackgroundTrack::Battle : BackgroundTrack::Dungeon);
+        switchBackgroundTrack(requestedTrack);
+
+        Music* activeMusic = musicForTrack(activeBackgroundTrack);
+        if (activeMusic != nullptr)
+            UpdateMusicStream(*activeMusic);
 
         if (ending)
         {
@@ -845,13 +908,6 @@ int main()
                     pendingBattle = false;
                     battle.reset(new Battle(party, inventory, dungeonFloor, pendingAmbush));
                     pendingAmbush = false;
-
-                    if (battleMusic.frameCount > 0)
-                    {
-                        SeekMusicStream(battleMusic, 0.0f);
-                        PlayMusicStream(battleMusic);
-                        battleMusicActive = true;
-                    }
                 }
             }
             else
@@ -981,6 +1037,7 @@ int main()
 
                             itemNotice = DescribeChestReward(reward);
                             itemNoticeTimer = 2.6f;
+                            Audio::Play(Audio::Effect::PickUp);
                             chestInteracted = true;
                             break;
                         }
@@ -1049,12 +1106,6 @@ int main()
 
                 battle.reset();
 
-                if (battleMusicActive)
-                {
-                    StopMusicStream(battleMusic);
-                    battleMusicActive = false;
-                }
-
                 if (encounterEnemyIndex >= 0 &&
                     encounterEnemyIndex < static_cast<int>(enemies.size()))
                 {
@@ -1111,9 +1162,14 @@ int main()
         EndDrawing();
     }
 
-    if (battleMusicActive)
-        StopMusicStream(battleMusic);
+    Music* activeMusic = musicForTrack(activeBackgroundTrack);
+    if (activeMusic != nullptr && activeMusic->frameCount > 0)
+        StopMusicStream(*activeMusic);
 
+    if (homeMusic.frameCount > 0)
+        UnloadMusicStream(homeMusic);
+    if (dungeonMusic.frameCount > 0)
+        UnloadMusicStream(dungeonMusic);
     if (battleMusic.frameCount > 0)
         UnloadMusicStream(battleMusic);
 

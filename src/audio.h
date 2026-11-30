@@ -20,11 +20,16 @@ namespace Audio
         HeavyPhysical,
         IceAttack,
         LightAttack,
-        WindAttack,
+        WindSingleAttack,
+        WindAreaAttack,
         Miss,
         SelectInBattle,
         Select,
         SingleFireAttack,
+        Charge,
+        Focus,
+        Equip,
+        PickUp,
         Victory,
         Count
     };
@@ -62,14 +67,18 @@ namespace Audio
             case Effect::HeavyPhysical: return "res/ost/Heavy Physical Strike.mp3";
             case Effect::IceAttack: return "res/ost/Ice Attack.mp3";
             case Effect::LightAttack: return "res/ost/Light Attack.mp3";
+            case Effect::WindSingleAttack: return "res/ost/Wind Single Attack.mp3";
+            case Effect::WindAreaAttack: return "res/ost/Wind AOE.mp3";
             case Effect::Miss: return "res/ost/MISS.mp3";
             case Effect::SelectInBattle: return "res/ost/Select In Battle.mp3";
             case Effect::Select: return "res/ost/Select.mp3";
             case Effect::SingleFireAttack: return "res/ost/Single Fire Attack.mp3";
-            case Effect::WindAttack: return "res/ost/Wind Attack.mp3";
+            case Effect::Charge: return "res/ost/Charge.mp3";
+            case Effect::Focus: return "res/ost/Focus.mp3";
+            case Effect::Equip: return "res/ost/Equip Sound.mp3";
+            case Effect::PickUp: return "res/ost/Pick Up.mp3";
             case Effect::Victory: return "res/ost/Victory.mp3";
             case Effect::Count: break;
-            
         }
 
         return "";
@@ -126,7 +135,7 @@ namespace Audio
                 Play(Effect::IceAttack);
                 break;
             case Element::Wind:
-                Play(Effect::WindAttack);
+                Play(allTargets ? Effect::WindAreaAttack : Effect::WindSingleAttack);
                 break;
             case Element::Light:
                 Play(Effect::LightAttack);
