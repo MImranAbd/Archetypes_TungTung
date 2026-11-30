@@ -7,6 +7,7 @@ enum class Element
     Physical,
     Ice,
     Fire,
+    Wind,
     Light,
     Dark
 };
@@ -18,6 +19,7 @@ inline const char* ElementName(Element element)
         case Element::Physical: return "PHYS";
         case Element::Ice:      return "ICE";
         case Element::Fire:     return "FIRE";
+        case Element::Wind:     return "WIND";
         case Element::Light:    return "LIGHT";
         case Element::Dark:     return "DARK";
     }

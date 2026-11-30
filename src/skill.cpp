@@ -280,6 +280,24 @@ MarakukajaSkill::MarakukajaSkill()
 {
 }
 
+GaruSkill::GaruSkill()
+    : Skill("Garu", SkillKind::Attack, Element::Wind, 0, 1,
+        "Light wind damage to one foe.")
+{
+}
+
+MagaruSkill::MagaruSkill()
+    : Skill("Magaru", SkillKind::AttackAll, Element::Wind, 1, 3,
+        "Light wind damage to all foes.")
+{
+}
+
+ZioSkill::ZioSkill()
+    : Skill("Zio", SkillKind::Attack, Element::Wind, 2, 2,
+        "Medium wind damage to one foe.")
+{
+}
+
 MasukukajaSkill::MasukukajaSkill()
     : Skill("Masukukaja", SkillKind::BuffEvasionAll, Element::Physical, 0, 3,
         "Raises evasion for all allies for 3 turns.")

@@ -36,12 +36,15 @@ SkillList SkillsForRole(Role role)
             return {
                 std::make_shared<AgiSkill>(),
                 std::make_shared<BufuSkill>(),
+                std::make_shared<GaruSkill>(),
                 std::make_shared<HamaSkill>(),
                 std::make_shared<MudoSkill>(),
                 std::make_shared<MaragionSkill>(),
                 std::make_shared<MazioSkill>(),
+                std::make_shared<MagaruSkill>(),
                 std::make_shared<MahamaSkill>(),
                 std::make_shared<MamudoSkill>(),
+                std::make_shared<ZioSkill>(),
                 std::make_shared<MasukukajaSkill>(),
                 std::make_shared<ConcentrateSkill>()
             };
@@ -51,6 +54,8 @@ SkillList SkillsForRole(Role role)
                 std::make_shared<StrikeSkill>(),
                 std::make_shared<SkewerSkill>(),
                 std::make_shared<MightyBlowSkill>(),
+                std::make_shared<GaruSkill>(),
+                std::make_shared<MagaruSkill>(),
                 std::make_shared<TarundaSkill>(),
                 std::make_shared<RakundaSkill>(),
                 std::make_shared<SukundaSkill>()
@@ -78,7 +83,10 @@ SkillList SkillsForRole(Role role)
                 std::make_shared<RakukajaSkill>(),
                 std::make_shared<MarakukajaSkill>(),
                 std::make_shared<HamaSkill>(),
-                std::make_shared<MahamaSkill>()
+                std::make_shared<MahamaSkill>(),
+                std::make_shared<GaruSkill>(),
+                std::make_shared<MagaruSkill>(),
+                std::make_shared<ZioSkill>()
             };
     }
 
@@ -151,6 +159,7 @@ namespace
         character.resistPhysical = 0;
         character.resistFire = 0;
         character.resistIce = 0;
+        character.resistWind = 0;
         character.resistLight = 0;
         character.resistDark = 0;
         character.weapon = EquipmentId::None;
@@ -331,6 +340,8 @@ void Party::RecalculateStats(Character& member)
         + accessory.resistFire;
     member.resistIce = weapon.resistIce + armor.resistIce
         + accessory.resistIce;
+    member.resistWind = weapon.resistWind + armor.resistWind
+        + accessory.resistWind;
     member.resistLight = weapon.resistLight + armor.resistLight
         + accessory.resistLight;
     member.resistDark = weapon.resistDark + armor.resistDark

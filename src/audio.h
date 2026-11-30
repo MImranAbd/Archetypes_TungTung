@@ -20,6 +20,7 @@ namespace Audio
         HeavyPhysical,
         IceAttack,
         LightAttack,
+        WindAttack,
         Miss,
         SelectInBattle,
         Select,
@@ -65,8 +66,10 @@ namespace Audio
             case Effect::SelectInBattle: return "res/ost/Select In Battle.mp3";
             case Effect::Select: return "res/ost/Select.mp3";
             case Effect::SingleFireAttack: return "res/ost/Single Fire Attack.mp3";
+            case Effect::WindAttack: return "res/ost/Wind Attack.mp3";
             case Effect::Victory: return "res/ost/Victory.mp3";
             case Effect::Count: break;
+            
         }
 
         return "";
@@ -116,11 +119,14 @@ namespace Audio
             case Element::Physical:
                 Play(power >= 2 ? Effect::HeavyPhysical : Effect::BasicPhysical);
                 break;
+            case Element::Fire:
+                Play(allTargets ? Effect::AreaFireAttack : Effect::SingleFireAttack);
+                break;
             case Element::Ice:
                 Play(Effect::IceAttack);
                 break;
-            case Element::Fire:
-                Play(allTargets ? Effect::AreaFireAttack : Effect::SingleFireAttack);
+            case Element::Wind:
+                Play(Effect::WindAttack);
                 break;
             case Element::Light:
                 Play(Effect::LightAttack);

@@ -126,6 +126,7 @@ namespace
             case Element::Physical: return target.resistPhysical;
             case Element::Fire:     return target.resistFire;
             case Element::Ice:      return target.resistIce;
+            case Element::Wind:     return target.resistWind;
             case Element::Light:    return target.resistLight;
             case Element::Dark:     return target.resistDark;
         }

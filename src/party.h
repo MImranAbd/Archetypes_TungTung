@@ -42,6 +42,7 @@ struct Character
     int resistPhysical;
     int resistFire;
     int resistIce;
+    int resistWind;
     int resistLight;
     int resistDark;
     int level;

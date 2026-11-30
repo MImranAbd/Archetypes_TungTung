@@ -228,6 +228,24 @@ public:
     MazioSkill();
 };
 
+class GaruSkill : public Skill
+{
+public:
+    GaruSkill();
+};
+
+class MagaruSkill : public Skill
+{
+public:
+    MagaruSkill();
+};
+
+class ZioSkill : public Skill
+{
+public:
+    ZioSkill();
+};
+
 class MarakukajaSkill : public Skill
 {
 public:

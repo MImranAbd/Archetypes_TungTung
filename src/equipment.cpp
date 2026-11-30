@@ -110,6 +110,7 @@ std::string EquipmentBonusText(const EquipmentDef& def)
     AppendBonus(text, "PHY", def.resistPhysical, true);
     AppendBonus(text, "FIRE", def.resistFire, true);
     AppendBonus(text, "ICE", def.resistIce, true);
+    AppendBonus(text, "WIND", def.resistWind, true);
     AppendBonus(text, "LIGHT", def.resistLight, true);
     AppendBonus(text, "DARK", def.resistDark, true);
 

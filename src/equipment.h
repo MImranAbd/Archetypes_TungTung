@@ -48,6 +48,7 @@ struct EquipmentDef
     int resistPhysical;
     int resistFire;
     int resistIce;
+    int resistWind;
     int resistLight;
     int resistDark;
 };
