@@ -353,6 +353,109 @@ bool GameMap::FindFreeCell(int& x, int& y, int avoidX, int avoidY, int minDistan
 
 void GameMap::Draw() const
 {
+    Draw(Texture2D{}, Texture2D{});
+}
+
+void GameMap::Draw(Texture2D tileset) const
+{
+    Draw(tileset, Texture2D{});
+}
+
+void GameMap::Draw(Texture2D tileset, Texture2D floorDetails) const
+{
+    const bool textured = tileset.id > 0;
+    const float sourceSize = 16.0f;
+    const Rectangle floorSource = {
+        1 * sourceSize, 6 * sourceSize, sourceSize, sourceSize
+    };
+    const Rectangle detailSources[4] = {
+        { 4 * sourceSize, 13 * sourceSize, sourceSize, sourceSize },
+        { 6 * sourceSize, 13 * sourceSize, sourceSize, sourceSize },
+        { 1 * sourceSize, 13 * sourceSize, sourceSize, sourceSize },
+        { 3 * sourceSize, 14 * sourceSize, sourceSize, sourceSize }
+    };
+
+    for (int y = 0; y < Rows; y++)
+    {
+        for (int x = 0; x < Cols; x++)
+        {
+            const int px = x * TileSize;
+            const int py = y * TileSize;
+
+            if (textured)
+            {
+                const Rectangle destination = {
+                    static_cast<float>(px), static_cast<float>(py),
+                    static_cast<float>(TileSize), static_cast<float>(TileSize)
+                };
+
+                if (tiles[y][x] == Tile::Floor)
+                {
+                    DrawTexturePro(tileset, floorSource, destination,
+                        { 0.0f, 0.0f }, 0.0f, WHITE);
+
+                    if (floorDetails.id > 0 &&
+                        ((x * 29 + y * 53) % 11 == 0))
+                    {
+                        const int detail = (x * 7 + y * 11) & 3;
+                        DrawTexturePro(floorDetails, detailSources[detail],
+                            destination, { 0.0f, 0.0f }, 0.0f,
+                            Fade(WHITE, 0.20f));
+                    }
+
+                    const Color seam = Fade(Theme::Ink, 0.08f);
+                    DrawRectangle(px, py, TileSize, 1, seam);
+                    DrawRectangle(px, py, 1, TileSize, seam);
+                }
+                else
+                {
+                    const Color wallBase = { 38, 36, 52, 255 };
+                    const Color mortar = { 60, 55, 80, 255 };
+
+                    DrawRectangle(px, py, TileSize, TileSize, wallBase);
+
+                    for (int row = 0; row < 4; row++)
+                    {
+                        const int lineY = py + row * 10;
+                        const int offset = (row & 1) ? 10 : 0;
+
+                        DrawRectangle(px, lineY, TileSize, 1, mortar);
+                        DrawRectangle(px + offset, lineY, 1, 10, mortar);
+                        DrawRectangle(px + offset + 20, lineY, 1, 10, mortar);
+                    }
+                }
+            }
+            else if (tiles[y][x] == Tile::Wall)
+            {
+                DrawRectangle(px, py, TileSize, TileSize, Theme::Wall);
+            }
+        }
+    }
+
+    if (textured)
+    {
+        for (int y = 0; y < Rows; y++)
+        {
+            for (int x = 0; x < Cols; x++)
+            {
+                if (tiles[y][x] != Tile::Floor) continue;
+
+                const int px = x * TileSize;
+                const int py = y * TileSize;
+                const Color shadow = Fade(BLACK, 0.22f);
+
+                if (IsInside(x, y - 1) && IsWall(x, y - 1))
+                    DrawRectangle(px, py, TileSize, 6, shadow);
+                if (IsInside(x, y + 1) && IsWall(x, y + 1))
+                    DrawRectangle(px, py + TileSize - 6, TileSize, 6, shadow);
+                if (IsInside(x - 1, y) && IsWall(x - 1, y))
+                    DrawRectangle(px, py, 6, TileSize, shadow);
+                if (IsInside(x + 1, y) && IsWall(x + 1, y))
+                    DrawRectangle(px + TileSize - 6, py, 6, TileSize, shadow);
+            }
+        }
+    }
+
     for (int y = 0; y < Rows; y++)
     {
         for (int x = 0; x < Cols; x++)
@@ -361,20 +464,20 @@ void GameMap::Draw() const
 
             const int px = x * TileSize;
             const int py = y * TileSize;
-
-            DrawRectangle(px, py, TileSize, TileSize, Theme::Wall);
+            const Color trim = textured
+                ? Fade(Theme::Muted, 0.50f) : Theme::Muted;
 
             if (IsInside(x, y - 1) && !IsWall(x, y - 1))
-                DrawRectangle(px, py + TileSize - 3, TileSize, 3, Theme::Muted);
+                DrawRectangle(px, py, TileSize, 3, trim);
 
             if (IsInside(x, y + 1) && !IsWall(x, y + 1))
-                DrawRectangle(px, py, TileSize, 3, Theme::Muted);
+                DrawRectangle(px, py + TileSize - 3, TileSize, 3, trim);
 
             if (IsInside(x - 1, y) && !IsWall(x - 1, y))
-                DrawRectangle(px + TileSize - 3, py, 3, TileSize, Theme::Muted);
+                DrawRectangle(px, py, 3, TileSize, trim);
 
             if (IsInside(x + 1, y) && !IsWall(x + 1, y))
-                DrawRectangle(px, py, 3, TileSize, Theme::Muted);
+                DrawRectangle(px + TileSize - 3, py, 3, TileSize, trim);
         }
     }
 

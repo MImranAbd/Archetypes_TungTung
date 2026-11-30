@@ -23,6 +23,8 @@ namespace UiInternal
     Texture2D MenuTitles[6] = {};
     Texture2D ChestClosed = {};
     Texture2D ChestOpen = {};
+    Texture2D DungeonTiles = {};
+    Texture2D DungeonFloorDetails = {};
     EnemyAnimData EnemyAnims[EnemyKindCount] = {};
 
     EnemyAnimData LoadEnemyAnimation(const char* path)
@@ -280,6 +282,9 @@ UI::UI()
     MenuPolygon = LoadTexture("res/draw/Menu/Polygon 37.png");
     ChestClosed = LoadTexture("res/draw/Chest1.png");
     ChestOpen = LoadTexture("res/draw/Chest2.png");
+    DungeonTiles = LoadTexture("res/draw/map/walls_floor.png");
+    DungeonFloorDetails = LoadTexture(
+        "res/draw/map/decorative_cracks_floor.png");
 
     const char* menuTitlePaths[6] = {
         "res/draw/Menu/ITEM-1.png",
@@ -297,6 +302,9 @@ UI::UI()
     if (MenuPolygon.id > 0) SetTextureFilter(MenuPolygon, TEXTURE_FILTER_POINT);
     if (ChestClosed.id > 0) SetTextureFilter(ChestClosed, TEXTURE_FILTER_POINT);
     if (ChestOpen.id > 0) SetTextureFilter(ChestOpen, TEXTURE_FILTER_POINT);
+    if (DungeonTiles.id > 0) SetTextureFilter(DungeonTiles, TEXTURE_FILTER_POINT);
+    if (DungeonFloorDetails.id > 0)
+        SetTextureFilter(DungeonFloorDetails, TEXTURE_FILTER_POINT);
 
     SpritesLoaded = ElizaStand.id > 0;
 

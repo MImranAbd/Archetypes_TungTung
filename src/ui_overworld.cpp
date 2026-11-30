@@ -88,7 +88,7 @@ void UI::DrawOverworld(const Ball& ball, const std::vector<Enemy>& enemies,
 {
     DrawBackdrop();
     BeginMode2D(camera);
-    map.Draw();
+    map.Draw(DungeonTiles, DungeonFloorDetails);
 
     for (const GameMap::Chest& chest : map.GetChests())
     {

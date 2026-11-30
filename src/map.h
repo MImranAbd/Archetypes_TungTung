@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <raylib.h>
 #include "inventory.h"
 
 class GameMap
@@ -38,6 +39,8 @@ public:
     bool FindFreeCell(int& x, int& y, int avoidX, int avoidY, int minDistance) const;
 
     void Draw() const;
+    void Draw(Texture2D tileset) const;
+    void Draw(Texture2D tileset, Texture2D floorDetails) const;
 
 private:
     enum class Tile { Floor, Wall };

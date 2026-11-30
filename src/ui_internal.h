@@ -27,6 +27,8 @@ namespace UiInternal
     extern Texture2D MenuTitles[6];
     extern Texture2D ChestClosed;
     extern Texture2D ChestOpen;
+    extern Texture2D DungeonTiles;
+    extern Texture2D DungeonFloorDetails;
     extern EnemyAnimData EnemyAnims[EnemyKindCount];
     extern bool SpritesLoaded;
     extern const Color PartyTints[4];
