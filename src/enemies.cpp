@@ -176,7 +176,7 @@ namespace
         {
             "Armored Axeman",
             "res/draw/Character/Enemies list/Armored Axeman.png",
-            Element::Ice, 62, 9,
+            Element::Electric, 62, 9,
             {
                 { "Axe Cleave", EnemyActionKind::DamageAll, Element::Physical,
                     EnemyStat::None, 1, 0.80f, 3 },
@@ -220,7 +220,7 @@ namespace
         {
             "Wizard",
             "res/draw/Character/Enemies list/Wizard.png",
-            Element::Physical, 18, 7,
+            Element::Electric, 18, 7,
             {
                 { "Agi", EnemyActionKind::Damage, Element::Fire,
                     EnemyStat::None, 2, 0.90f, 3 },

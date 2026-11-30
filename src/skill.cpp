@@ -269,8 +269,8 @@ HeatWaveSkill::HeatWaveSkill()
 }
 
 MazioSkill::MazioSkill()
-    : Skill("Mazio", SkillKind::AttackAll, Element::Ice, 0, 3,
-        "Light ice damage to all foes.")
+    : Skill("Mazio", SkillKind::AttackAll, Element::Electric, 0, 3,
+        "Light electric damage to all foes.")
 {
 }
 
@@ -293,8 +293,8 @@ MagaruSkill::MagaruSkill()
 }
 
 ZioSkill::ZioSkill()
-    : Skill("Zio", SkillKind::Attack, Element::Wind, 2, 2,
-        "Medium wind damage to one foe.")
+    : Skill("Zio", SkillKind::Attack, Element::Electric, 2, 2,
+        "Medium electric damage to one foe.")
 {
 }
 

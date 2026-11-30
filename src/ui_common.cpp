@@ -108,8 +108,8 @@ namespace UiInternal
             const Rectangle frameSource = {
                 0.0f, 0.0f, (float)cropWidth, (float)cropHeight
             };
-            ImageDrawImageRec(&strip, frame, frameSource,
-                { (float)destX, (float)destY }, WHITE);
+            ImageDraw(&strip, frame, frameSource,
+                { (float)destX, (float)destY, (float)cropWidth, (float)cropHeight }, WHITE);
             UnloadImage(frame);
         };
 
